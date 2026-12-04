@@ -83,7 +83,9 @@ const ITEMS = [
   { id: 'digital', c: '#6f93ae', zh: '數位開發', en: 'FG DIGITAL', sub: 'Digital Products', desc: '網站・企業系統・QR 點餐', long: '品牌網站、企業內部系統與點餐等商業工具。', st: '開發中', img: '../assets/covers/digital.jpg', route: '../digital/' },
   { id: 'brands', c: '#b9875e', zh: '自有品牌', en: 'FG BRANDS', sub: 'Commerce & Brands', desc: '跨國電商・創意商品', long: 'FG 自己經營的消費品牌與跨國電商。', st: '開發中', img: '../assets/covers/brands.jpg', route: '../brands/' },
 ];
-const qs = new URLSearchParams(location.search), mood = qs.get('mood') === 'dusk' ? 'dusk' : 'day';
+// 依訪客當地時間自動切換：早上 6:00 到下午 5:29 是白天，5:30 之後變成黑夜；右上角手動切換時以手動為準
+const qs = new URLSearchParams(location.search), now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+const mood = qs.get('mood') === 'dusk' || qs.get('mood') === 'day' ? qs.get('mood') : (mins >= 6 * 60 && mins < 17 * 60 + 30 ? 'day' : 'dusk');
 document.body.classList.toggle('dusk', mood === 'dusk');
 document.querySelectorAll('.mood a').forEach((a) => a.classList.toggle('on', a.dataset.m === mood));
 const $ = (s) => document.querySelector(s), hero = $('#hero');
