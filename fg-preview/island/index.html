@@ -28,9 +28,9 @@ body.dusk{--bg:#17181d;--sky:#262832;--ink:#f4efe8;--dim:#bcb1a4;--line:rgba(244
 .pin.on{z-index:2}.pin .stem{width:1px;height:16px;background:var(--ink);opacity:.35}
 .pin .more{max-width:0;max-height:0;overflow:hidden;opacity:0;transition:opacity .25s}
 .pin.on .tag{transform:scale(1.08);background:var(--chipOn);color:var(--chipOnInk)}.pin.on small{color:inherit;opacity:.7}
-.pin.on .more{max-width:260px;max-height:120px;opacity:1;margin-bottom:8px;padding:12px 14px;border-radius:12px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--ink);white-space:normal;width:240px}
+.pin.on .more{max-width:260px;max-height:240px;opacity:1;margin-bottom:8px;padding:12px 14px;border-radius:12px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--ink);white-space:normal;width:240px}
 .pin .more .st2{display:block;margin-top:6px;color:var(--acc);font-size:12px;letter-spacing:.06em}.pin .more .enter{display:block;width:100%;margin-top:10px;padding:10px 12px;border:0;border-radius:4px;background:var(--chipOn);color:var(--chipOnInk);font:500 14px "Noto Sans TC";cursor:pointer;text-align:left}.pin.on .more{pointer-events:auto}.pin.on{z-index:3}
-.dim .pin:not(.on){opacity:.45}
+.pin:not(.on){opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s} /* 標籤平常不顯示，滑過或點選建築才出現 */
 .bar{position:absolute;z-index:4;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);bottom:28px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 .chip{display:block;padding:14px 16px 16px;border-radius:6px;background:var(--chip);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);transition:background .25s,color .25s,transform .25s}
 .chip{border-top:2px solid var(--c)}.chip small{font-size:10px;letter-spacing:.18em;color:var(--dim)}.chip b{display:block;font:500 16px "Noto Sans TC";letter-spacing:.04em;margin:5px 0 3px}.chip span{font-size:12px;color:var(--dim);line-height:1.55}
