@@ -28,13 +28,14 @@ body.dusk{--bg:#17181d;--sky:#262832;--ink:#f4efe8;--dim:#bcb1a4;--line:rgba(244
 .pin.on{z-index:2}.pin .stem{width:1px;height:16px;background:var(--ink);opacity:.35}
 .pin .more{max-width:0;max-height:0;overflow:hidden;opacity:0;transition:opacity .25s}
 .pin.on .tag{transform:scale(1.08);background:var(--chipOn);color:var(--chipOnInk)}.pin.on small{color:inherit;opacity:.7}
-.pin.on .more{max-width:260px;max-height:120px;opacity:1;margin-bottom:8px;padding:12px 14px;border-radius:12px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--ink);white-space:normal;width:240px}
-.pin .more em{display:block;margin-top:6px;font-style:normal;color:var(--acc);font-size:12px;letter-spacing:.06em}
-.dim .pin:not(.on){opacity:.45}
+.pin.on .more{max-width:260px;max-height:240px;opacity:1;margin-bottom:8px;padding:12px 14px;border-radius:12px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--ink);white-space:normal;width:240px}
+.pin .more .st2{display:block;margin-top:6px;color:var(--acc);font-size:12px;letter-spacing:.06em}.pin .more .enter{display:block;width:100%;margin-top:10px;padding:10px 12px;border:0;border-radius:4px;background:var(--chipOn);color:var(--chipOnInk);font:500 14px "Noto Sans TC";cursor:pointer;text-align:left}.pin.on .more{pointer-events:auto}.pin.on{z-index:3}
+.pin:not(.on){opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s} /* 標籤平常不顯示，滑過或點選建築才出現 */
 .bar{position:absolute;z-index:4;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);bottom:28px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 .chip{display:block;padding:14px 16px 16px;border-radius:6px;background:var(--chip);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);transition:background .25s,color .25s,transform .25s}
 .chip{border-top:2px solid var(--c)}.chip small{font-size:10px;letter-spacing:.18em;color:var(--dim)}.chip b{display:block;font:500 16px "Noto Sans TC";letter-spacing:.04em;margin:5px 0 3px}.chip span{font-size:12px;color:var(--dim);line-height:1.55}
 .chip.on{background:var(--chipOn);color:var(--chipOnInk);transform:translateY(-4px)}.chip.on small,.chip.on span{color:inherit;opacity:.75}
+.drag{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:200px;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;letter-spacing:.08em;color:var(--dim);white-space:nowrap;pointer-events:none;transition:opacity .6s;display:none}.drag.off{opacity:0}
 .fade{position:fixed;inset:0;z-index:50;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s}body.leaving .fade{opacity:1}
 /* 下方：服務方塊 */
 .sec{padding:110px clamp(18px,4vw,64px) 0}.sec .k{font-size:12px;letter-spacing:.32em;color:var(--acc)}.sec h2{font:500 clamp(28px,3vw,42px)/1.35 "Noto Serif TC",serif;letter-spacing:.03em;margin:14px 0 36px}
@@ -47,23 +48,25 @@ body.dusk{--bg:#17181d;--sky:#262832;--ink:#f4efe8;--dim:#bcb1a4;--line:rgba(244
 .contact{margin:90px clamp(18px,4vw,64px) 0;padding:56px;border-radius:8px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:30px}.contact h2{font:500 clamp(26px,2.6vw,38px)/1.35 "Noto Serif TC",serif}.contact p{margin-top:10px;opacity:.7}
 .contact a{padding:16px 30px;border-radius:99px;background:var(--bg);color:var(--ink);white-space:nowrap}
 footer{padding:50px clamp(18px,4vw,64px);font-size:13px;color:var(--dim)}
-@media (max-width:900px){.nav nav{display:none}.copy{top:96px;right:18px}.copy p{font-size:0}.copy p strong{font-size:15px;margin:0}.bar{grid-template-columns:repeat(3,1fr);gap:8px;bottom:16px}.chip{padding:10px 12px}.chip span{display:none}.chip b{font-size:14px;white-space:nowrap}.copy .hint{display:none}
+@media (max-width:900px){.hero:after{background:radial-gradient(ellipse 90% 70% at 50% 55%,transparent 60%,rgba(0,0,0,.12) 100%)}.nav nav{display:none}.copy{top:84px;right:18px}.copy h1{font-size:clamp(28px,8vw,40px);margin:12px 0 12px}.copy .k{font-size:10px}.drag{display:block}.copy p{font-size:0}.copy p strong{font-size:15px;margin:0}.bar{grid-template-columns:repeat(3,1fr);gap:8px;bottom:16px}.chip{padding:10px 12px}.chip span{display:none}.chip b{font-size:14px;white-space:nowrap}.copy .hint{display:none}
   .pin small{display:none}.pin b{font-size:12px}.pin .tag{padding:5px 9px}.bento{grid-template-columns:1fr 1fr}.tile{height:220px}.facts{grid-template-columns:1fr 1fr}.contact{flex-direction:column;align-items:flex-start;padding:34px}}
+@media (max-height:540px) and (min-aspect-ratio:6/5){.hero{min-height:0}.nav{padding:12px 18px}.copy{top:64px;max-width:36%}.copy h1{font-size:26px;margin:8px 0}.copy p,.copy .k{display:none}
+  .bar{grid-template-columns:repeat(6,1fr);bottom:10px;gap:6px}.chip{padding:8px 10px}.chip small{display:none}.chip b{font-size:13px;margin:0}.drag{bottom:66px;left:62%}.pin.on .more{width:220px}}
 @media (max-width:560px){.bento{grid-template-columns:1fr}.nav .mood{display:none}}
 </style>
 </head>
 <body>
 <header class="nav"><a class="lg" href="./">FG <small>CREATIVE TECHNOLOGY</small></a>
   <nav><a href="#services">服務項目</a><a href="#about">關於 FG</a><a href="#contact">聯絡我們</a></nav>
-  <span class="mood"><a href="?mood=day" data-m="day">白天</a><a href="?mood=dusk" data-m="dusk">黃昏</a></span>
+  <span class="mood"><a href="?mood=day" data-m="day">白天</a><a href="?mood=dusk" data-m="dusk">夜晚</a></span>
   <a class="cta" href="#contact">免費諮詢</a></header>
 <section class="hero" id="hero">
   <canvas id="gl"></canvas>
   <div class="copy"><div class="k">FG — CREATIVE TECHNOLOGY</div><h1>創意與科技，<br>為品牌打開<br>更多可能。</h1>
     <p><strong>用心認識你的品牌，再說好你的故事。</strong>FG 是一家創意科技公司，提供影像製作、音樂製作、廣告投放、數位行銷與數位開發等服務，也經營自有品牌。</p>
-    <span class="hint"><i></i>點選島上的建築，進入各項服務</span></div>
+    <span class="hint"><i></i>點選建築看介紹，拖曳可以旋轉小島</span></div>
   <div id="pins"></div>
-  <div class="bar" id="bar"></div>
+  <div class="drag" id="drag">← 左右滑動，旋轉小島 →</div><div class="bar" id="bar"></div>
 </section>
 <section class="sec" id="services"><div class="k">SERVICES</div><h2>我們的事業與服務</h2><div class="bento" id="bento"></div></section>
 <section class="sec" id="about"><div class="k">ABOUT FG</div><h2>以人才為核心，以 AI 為助力。</h2>
@@ -80,29 +83,36 @@ const ITEMS = [
   { id: 'digital', c: '#6f93ae', zh: '數位開發', en: 'FG DIGITAL', sub: 'Digital Products', desc: '網站・企業系統・QR 點餐', long: '品牌網站、企業內部系統與點餐等商業工具。', st: '開發中', img: '../assets/covers/digital.jpg', route: '../digital/' },
   { id: 'brands', c: '#b9875e', zh: '自有品牌', en: 'FG BRANDS', sub: 'Commerce & Brands', desc: '跨國電商・創意商品', long: 'FG 自己經營的消費品牌與跨國電商。', st: '開發中', img: '../assets/covers/brands.jpg', route: '../brands/' },
 ];
-const qs = new URLSearchParams(location.search), mood = qs.get('mood') === 'dusk' ? 'dusk' : 'day';
+// 依訪客當地時間自動切換：早上 6:00 到下午 5:29 是白天，5:30 之後變成黑夜；右上角手動切換時以手動為準
+const qs = new URLSearchParams(location.search), now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+const mood = qs.get('mood') === 'dusk' || qs.get('mood') === 'day' ? qs.get('mood') : (mins >= 6 * 60 && mins < 17 * 60 + 30 ? 'day' : 'dusk');
 document.body.classList.toggle('dusk', mood === 'dusk');
 document.querySelectorAll('.mood a').forEach((a) => a.classList.toggle('on', a.dataset.m === mood));
 const $ = (s) => document.querySelector(s), hero = $('#hero');
 $('#bar').innerHTML = ITEMS.map((s) => `<a class="chip" data-id="${s.id}" href="${s.route}" style="--c:${s.c}"><small>${s.en}</small><b>${s.zh}</b><span>${s.desc}</span></a>`).join('');
 $('#bento').innerHTML = ITEMS.map((s) => `<a class="tile" data-id="${s.id}" href="${s.route}" style="background-image:url('${s.img}')"><span class="st">${s.st}</span><span class="ar">↗</span><div class="m"><small>${s.en} · ${s.sub.toUpperCase()}</small><b>${s.zh}</b><p>${s.desc}</p></div></a>`).join('');
-$('#pins').innerHTML = ITEMS.map((s) => `<div class="pin" data-id="${s.id}"><div class="more">${s.long}<em>${s.st}・點擊進入 →</em></div><div class="tag" style="--c:${s.c}"><i class="dot"></i><b>${s.zh}</b><small>${s.en}</small></div><div class="stem"></div></div>`).join('');
+$('#pins').innerHTML = ITEMS.map((s) => `<div class="pin" data-id="${s.id}"><div class="more">${s.long}<span class="st2">${s.st}</span><button class="enter" data-go="${s.id}">進入${s.zh} →</button></div><div class="tag" style="--c:${s.c}"><i class="dot"></i><b>${s.zh}</b><small>${s.en}</small></div><div class="stem"></div></div>`).join('');
 const pins = Object.fromEntries([...document.querySelectorAll('.pin')].map((p) => [p.dataset.id, p]));
 const chips = [...document.querySelectorAll('.chip')];
 let island = null;
 const show = (id) => { Object.entries(pins).forEach(([k, p]) => p.classList.toggle('on', k === id)); chips.forEach((c) => c.classList.toggle('on', c.dataset.id === id)); hero.classList.toggle('dim', !!id); };
+// 點建築或下方按鈕：先選起來看介紹（鏡頭靠近一點），按「進入」才真的進去
+let selected = null;
+const select = (id) => { selected = id || null; if (island) island.select(selected); show(selected); };
 const go = (id) => { const it = ITEMS.find((x) => x.id === id); show(id); if (!island) { location.href = it.route; return; }
   island.flyTo(id, () => { document.body.classList.add('leaving'); setTimeout(() => { location.href = it.route; }, 420); }); };
 chips.forEach((c) => { c.addEventListener('mouseenter', () => island && island.hover(c.dataset.id)); c.addEventListener('mouseleave', () => island && island.hover(null));
-  c.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(c.dataset.id); }); });
+  c.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || !island) return; e.preventDefault(); select(selected === c.dataset.id ? null : c.dataset.id); }); });
+$('#pins').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 const fixedT = qs.has('t') ? +qs.get('t') : null;
 // 跑不動的裝置（記憶體或處理器較少、省流量、減少動態）：島上的人站著不動
 const lite = qs.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
 import('./island.min.js').then(({ startIsland }) => {
-  island = startIsland({ canvas: $('#gl'), items: ITEMS, mood, fixedT, still: !!lite, offset: 0.19, onHover: show, onPick: go });
+  island = startIsland({ canvas: $('#gl'), items: ITEMS, mood, fixedT, still: !!lite, offset: 0.19, onHover: (id) => show(selected || id), onPick: (id) => select(id === selected ? null : id) });
+  island.onDrag = () => $('#drag').classList.add('off');
   island.onFrame = (pos) => { for (const [id, [x, y]] of Object.entries(pos)) pins[id].style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; };
-  if (qs.get('hover')) island.hover(qs.get('hover'));
+  if (qs.get('hover')) select(qs.get('hover'));
   window.__island = island; requestAnimationFrame(() => requestAnimationFrame(() => { window.__ready = true; }));
 }).catch(() => { window.__ready = true; });
 </script>
