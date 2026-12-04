@@ -1,10 +1,15 @@
 // FG 首頁的「小島」：從高處俯瞰一座島，每個事業是島上一個區域的建築。滑過去會浮起、亮起標籤，點下去鏡頭飛進那個區域再進入事業頁。
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 const MOODS = {
-  day: { fog: [0xdfe7e8, 80, 165], sea: 0xa3c4c7, sand: 0xe8dcc6, land: 0xe2d8c6, grass: 0xc7d2b2, build: 0xfbf8f2, dark: 0x3f434a, brick: 0x8a6a58, pave: 0xece4d6, glass: 0xc9e2ee, glow: 0xffefd2, glowI: 0.35, metal: 0x9aa2ab,
-    hemi: [0xffffff, 0xa9b4bb, 1.1], sun: [0xfff3e4, 3.3], sunPos: [20, 17, 9], exposure: 1.0, tree: [0x8a9f7c, 0x6f8a70, 0x9aa87e, 0x5f7a68, 0xb89a72], accent: 0x9a7b55, cloud: 1, shoal: 0xc7dcdb, foam: 0xffffff, rock: 0xb9b2a6 },
-  dusk: { fog: [0x262832, 76, 160], sea: 0x2f4954, sand: 0x7d7468, land: 0x625c55, grass: 0x56604f, build: 0xd9d2c6, dark: 0x2a2c32, brick: 0x4a423c, pave: 0x6e6a64, glass: 0x6f8796, glow: 0xffc27e, glowI: 2.6, metal: 0x8a8f96,
+  day: { fog: [0xd3dcde, 85, 170], sea: 0x6f9298, sand: 0xe2d6c2, land: 0xd9cdb8, grass: 0xb4bea2, build: 0xf6f3ee, dark: 0x2c2f35, brick: 0x6e5a4e, pave: 0xe9e3d8, glass: 0x9fb8c4, glow: 0xffefd2, glowI: 0.35, metal: 0xc9b48f, env: 0.35, bloom: [0.12, 0.35, 1.8],
+    hemi: [0xffffff, 0x9aa6ad, 0.85], sun: [0xffeedc, 3.6], sunPos: [22, 14, 6], exposure: 0.82, tree: [0x6f846a, 0x5a7462, 0x7f8f6c, 0x4d6658, 0x9c8668], accent: 0xb8986a, cloud: 0, shoal: 0xc7dcdb, foam: 0xffffff, rock: 0xb9b2a6 },
+  dusk: { fog: [0x262832, 76, 160], sea: 0x2f4954, sand: 0x7d7468, land: 0x625c55, grass: 0x56604f, build: 0xd9d2c6, dark: 0x2a2c32, brick: 0x4a423c, pave: 0x6e6a64, glass: 0x6f8796, glow: 0xffc27e, glowI: 2.6, metal: 0xc9b48f, env: 0.3, bloom: [0.75, 0.55, 0.55],
     hemi: [0xb3c2ea, 0x34363e, 1.15], sun: [0xffc29a, 1.5], sunPos: [-16, 10, -4], exposure: 1.12, tree: [0x5b6e54, 0x4b6153, 0x66734f, 0x43594d, 0x7f6a52], accent: 0xe8b27a, cloud: 0, shoal: 0x3f6a72, foam: 0xd8e4e8, rock: 0x6a655f },
 };
 
@@ -31,8 +36,11 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = P.exposure;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(...P.fog);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(...P.fog); scene.background = new THREE.Color(P.fog[0]);
+  const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = P.env;
   const cam = new THREE.PerspectiveCamera(19, 1, 1, 260);
+  const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), ...P.bloom); composer.addPass(bloom); composer.addPass(new OutputPass());
 
   scene.add(new THREE.HemisphereLight(...P.hemi));
   const sun = new THREE.DirectionalLight(...P.sun); sun.position.set(...P.sunPos); sun.castShadow = true;
@@ -40,7 +48,7 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
 
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0, ...o });
   const GLOW = (k = 1, o = {}) => M(P.glow, { emissive: P.glow, emissiveIntensity: P.glowI * k, roughness: 0.4, ...o });
-  const mats = { build: M(P.build), dark: M(P.dark, { roughness: 0.5 }), brick: M(P.brick), pave: M(P.pave), glass: M(P.glass, { roughness: 0.15, metalness: 0.3 }), metal: M(P.metal, { metalness: 0.85, roughness: 0.25 }) };
+  const mats = { build: M(P.build), dark: M(P.dark, { roughness: 0.5 }), brick: M(P.brick), pave: M(P.pave), glass: new THREE.MeshPhysicalMaterial({ color: P.glass, roughness: 0.06, metalness: 0.6, clearcoat: 1 }), metal: M(P.metal, { metalness: 1, roughness: 0.22 }) };
   const mesh = (g, m, x = 0, y = 0, z = 0, parent) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; if (parent) parent.add(o); return o; };
   const world = new THREE.Group(); scene.add(world);
 
@@ -50,7 +58,7 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   const slab = (s, depth, bevel) => { const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 1.4, bevelSegments: 4, curveSegments: 2 }); g.rotateX(-Math.PI / 2); g.translate(0, -(depth + bevel), 0); return g; };
   const land = mesh(slab(shape, 1.6, 0.35), [M(P.grass), M(P.land)], 0, 0, 0, world);
   const beach = mesh(slab(shape, 1.2, 0.5), M(P.sand), 0, -0.22, 0, world); beach.scale.set(1.07, 1, 1.07);
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(140, 64), M(P.sea, { roughness: 0.32, metalness: 0.15 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.95; sea.receiveShadow = true; world.add(sea);
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(140, 64), new THREE.MeshPhysicalMaterial({ color: P.sea, roughness: 0.14, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.08 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.95; sea.receiveShadow = true; world.add(sea);
   // 淺灘的一圈亮色
   const flat = (sc, col, y, op) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(shape, 2), M(col, { roughness: 0.4, transparent: op < 1, opacity: op })); m.rotation.x = -Math.PI / 2; m.scale.set(sc, sc, 1); m.position.y = y; m.receiveShadow = true; world.add(m); return m; };
   flat(1.32, P.shoal, -0.94, 0.7); flat(1.2, P.shoal, -0.935, 0.8); const foam = flat(1.115, P.foam, -0.93, 0.55);
@@ -154,16 +162,16 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   const segDist = (px, pz, x, z) => { const t = Math.max(0, Math.min(1, (px * x + pz * z) / (x * x + z * z))); return Math.hypot(px - x * t, pz - z * t); };
   let s = 11; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const spots = [];
-  for (let k = 0; k < 900 && spots.length < 95; k++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 9.4, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (Math.hypot(x, z) < 2.3) continue; if (Object.values(SPOTS).some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 2.8 || segDist(x, z, sx, sz) < 0.7)) continue; spots.push([x, z, 0.6 + rnd() * 0.7, rnd() < 0.55]); }
+  for (let k = 0; k < 900 && spots.length < 62; k++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 9.4, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (Math.hypot(x, z) < 2.3) continue; if (Object.values(SPOTS).some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 2.8 || segDist(x, z, sx, sz) < 0.7)) continue; spots.push([x, z, 0.7 + rnd() * 0.6, rnd() < 0.72]); }
   const cones = spots.filter((p) => p[3]), balls = spots.filter((p) => !p[3]), dm = new THREE.Object3D(), col = new THREE.Color();
   const inst = (geo, mat, list, y, colors, shadow = true) => { const im = new THREE.InstancedMesh(geo, mat, list.length); im.castShadow = shadow; im.receiveShadow = true;
     list.forEach(([x, z, k, , yy], i) => { dm.position.set(x, (yy ?? 0) + y * k, z); dm.scale.setScalar(k); dm.rotation.set(0, x * 3 + z, 0); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); if (colors) im.setColorAt(i, col.set(colors[Math.floor(rnd() * colors.length)])); }); world.add(im); return im; };
   const leaf = new THREE.MeshStandardMaterial({ roughness: 0.85 });
-  inst(new THREE.ConeGeometry(0.26, 1.25, 9), leaf, cones, 0.74, P.tree.slice(0, 4)); inst(new THREE.IcosahedronGeometry(0.34, 2), leaf.clone(), balls, 0.6, P.tree);
+  inst(new THREE.ConeGeometry(0.2, 1.4, 10), leaf, cones, 0.74, P.tree.slice(0, 4)); inst(new THREE.IcosahedronGeometry(0.34, 2), leaf.clone(), balls, 0.6, P.tree);
   inst(new THREE.CylinderGeometry(0.05, 0.06, 0.3, 6), M(0x7a5a43), spots, 0.12, null);
   // 花叢
-  const fl = []; for (let k = 0; k < 3000 && fl.length < 110; k++) { const a = rnd() * Math.PI * 2, r = 2 + rnd() * 7.6, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Object.values(SPOTS).some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 2.5 || segDist(x, z, sx, sz) < 0.45)) continue; fl.push([x, z, 0.6 + rnd() * 0.6]); }
+  const fl = []; for (let k = 0; k < 3000 && fl.length < 0; k++) { const a = rnd() * Math.PI * 2, r = 2 + rnd() * 7.6, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Object.values(SPOTS).some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 2.5 || segDist(x, z, sx, sz) < 0.45)) continue; fl.push([x, z, 0.6 + rnd() * 0.6]); }
   inst(new THREE.IcosahedronGeometry(0.055, 0), M(0xffffff), fl, 0.05, [0xd9b3b8, 0xe3d3a0, 0xf4f1ea, 0xbdb3cf], false);
   // 岸邊石頭
   const rk = []; for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, r = 10.6 + 0.9 * Math.sin(3 * a + 0.5) + 0.5 * Math.sin(5 * a + 1.3) + 0.25 * Math.sin(9 * a); rk.push([Math.cos(a) * r * 1.09, Math.sin(a) * r * 1.09, 0.5 + rnd() * 0.9, 0, -0.75]); }
@@ -181,8 +189,8 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
     const sail = mesh(new THREE.ShapeGeometry(sl), M(0xffffff, { side: THREE.DoubleSide }), 0.08, 0.22, 0, b); boats.push(b); });
   // 燈塔
   const lh = new THREE.Group(); lh.position.set(7.4, 0, 5.9); world.add(lh);
-  for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(0.3 - i * 0.03, 0.33 - i * 0.03, 0.45, 20), i % 2 ? M(0xa95a4f) : mats.build, 0, 0.225 + i * 0.45, 0, lh);
-  mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 16), GLOW(2.5), 0, 1.93, 0, lh); mesh(new THREE.ConeGeometry(0.26, 0.28, 16), M(0xa95a4f), 0, 2.2, 0, lh);
+  for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(0.3 - i * 0.03, 0.33 - i * 0.03, 0.45, 20), i % 2 ? mats.metal : mats.build, 0, 0.225 + i * 0.45, 0, lh);
+  mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 16), GLOW(2.5), 0, 1.93, 0, lh); mesh(new THREE.ConeGeometry(0.26, 0.28, 16), mats.metal, 0, 2.2, 0, lh);
 
   // ---------- 雲（白天才有） ----------
   const clouds = [];
@@ -192,7 +200,7 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   // ---------- 鏡頭與互動 ----------
   let W = 1, H = 1, hover = null, forced = null, flying = null;
   const view = { az: 0.18, el: 0.74, dist: 50, tx: 0, ty: 0, tz: 0 };
-  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; const off = W > 900 ? -W * offset : 0; cam.setViewOffset(W, H, off, W > 900 ? H * 0.045 : -H * 0.03, W, H); view.dist = W / H < 1 ? 132 : 96; };
+  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(W, H); cam.aspect = W / H; const off = W > 900 ? -W * offset : 0; cam.setViewOffset(W, H, off, W > 900 ? H * 0.045 : -H * 0.03, W, H); view.dist = W / H < 1 ? 132 : 96; };
   addEventListener('resize', resize); resize();
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let px = 0, py = 0;
   const pick = (e) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(hits, false)[0]; return h ? h.object.userData.id : null; };
@@ -225,7 +233,7 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
     spray.scale.setScalar(1 + 0.12 * Math.sin(time * 4)); foam.material.opacity = 0.45 + 0.15 * Math.sin(time * 0.8);
     zones.gvs && zones.gvs.body.traverse((o) => { if (o.userData.flag != null) o.rotation.y = Math.sin(time * 2.2 + o.userData.flag * 3) * 0.25; });
     zones.labs && zones.labs.body.traverse((o) => { if (o.userData.dish) o.rotation.y = time * 0.3; });
-    renderer.render(scene, cam);
+    composer.render();
     api.onFrame && api.onFrame(labels());
     if (running && fixedT == null) requestAnimationFrame(frame);
   };

@@ -6,17 +6,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
-body{--bg:#eceeef;--sky:linear-gradient(180deg,#f4f8f8 0%,#e3eef0 50%,#d9e8ea 100%);--ink:#15171a;--dim:#5b5f66;--line:rgba(21,23,26,.12);--acc:#9a7b55;--card:rgba(255,255,255,.78);--chip:rgba(255,255,255,.72);--chipOn:#15171a;--chipOnInk:#fff;
+body{--bg:#e9ebea;--sky:#d3dcde;--ink:#121418;--dim:#4f545b;--line:rgba(18,20,24,.14);--acc:#9c7f55;--card:rgba(255,255,255,.78);--chip:rgba(255,255,255,.72);--chipOn:#15171a;--chipOnInk:#fff;
   background:var(--bg);color:var(--ink);font-family:Jost,"Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased}
-body.dusk{--bg:#17181d;--sky:linear-gradient(180deg,#14161f 0%,#232530 55%,#262832 100%);--ink:#f4efe8;--dim:#bcb1a4;--line:rgba(244,239,232,.14);--acc:#e8b27a;--card:rgba(28,29,36,.8);--chip:rgba(26,27,34,.62);--chipOn:#f4efe8;--chipOnInk:#1a120b}
+body.dusk{--bg:#17181d;--sky:#262832;--ink:#f4efe8;--dim:#bcb1a4;--line:rgba(244,239,232,.14);--acc:#e8b27a;--card:rgba(28,29,36,.8);--chip:rgba(26,27,34,.62);--chipOn:#f4efe8;--chipOnInk:#1a120b}
 .nav{position:fixed;z-index:10;top:0;left:0;right:0;display:flex;align-items:center;gap:34px;padding:22px clamp(18px,4vw,56px);font-size:14px}
 .nav .lg{display:flex;align-items:center;gap:10px;font:600 24px Jost;letter-spacing:.04em}.nav .lg small{font:500 10px Jost;letter-spacing:.3em;color:var(--dim)}
 .nav nav{display:flex;gap:28px;margin-left:auto}.nav .mood{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;font-size:12px}.nav .mood a{padding:7px 12px;color:var(--dim)}.nav .mood a.on{background:var(--ink);color:var(--bg)}
 .nav .cta{padding:10px 20px;background:var(--ink);color:var(--bg);border-radius:99px}
 .hero{position:relative;height:100vh;min-height:640px;background:var(--sky);overflow:hidden}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}.hero:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 62% 50%,transparent 55%,rgba(0,0,0,.16) 100%),linear-gradient(90deg,color-mix(in srgb,var(--sky) 70%,transparent) 0%,transparent 42%)}
 .copy{position:absolute;z-index:2;left:clamp(18px,4vw,64px);top:clamp(110px,17vh,170px);max-width:440px;pointer-events:none}
-.copy .k{font-size:12px;letter-spacing:.32em;color:var(--acc)}
+.copy .k{font-size:11px;letter-spacing:.42em;color:var(--acc)}
 .copy h1{font:500 clamp(38px,4.4vw,64px)/1.28 "Noto Serif TC",serif;margin:20px 0 22px;letter-spacing:.04em}
 .copy p{font-size:clamp(15px,1.2vw,17px);line-height:1.85;color:var(--dim)}
 .copy .hint{display:inline-flex;align-items:center;gap:10px;margin-top:24px;font-size:13px;letter-spacing:.08em;color:var(--dim)}.copy .hint i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:ping 2s infinite}
