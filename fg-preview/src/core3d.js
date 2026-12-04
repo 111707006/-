@@ -10,15 +10,14 @@ const NOISE = /* glsl */`
 vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;} vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
 vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);} vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
 float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}
-uniform float uTime; uniform float uAmp; uniform float uSeed;
-float fgD(vec3 p){ return uAmp * (snoise(p * .62 + vec3(uSeed, 0., uTime * .1)) + .22 * snoise(p * 1.35 - vec3(0., uTime * .13, uSeed))); }
+uniform float uTime; uniform float uAmp; uniform float uSeed; uniform float uDetail;
+float fgD(vec3 p){ return uAmp * (snoise(p * .62 + vec3(uSeed, 0., uTime * .1)) + uDetail * snoise(p * 1.35 - vec3(0., uTime * .13, uSeed))); }
 `;
 // 液態金屬：頂點噪聲讓表面緩慢呼吸、變形；法線用鄰點重算，反射才自然
-export function liquidMetal(amp = 0.1, seed = 0) {
+export function liquidMetal(amp = 0.1, seed = 0, detail = 0.22) {
     const m = new MeshPhysicalMaterial({ color: LOOK.metal, metalness: 1, roughness: LOOK.rough, clearcoat: 0.7, clearcoatRoughness: 0.1, envMapIntensity: 1.25,
   });
-  // uTint：散開的時候在邊緣泛起一點微微的彩色（像油膜上的光），平常是 0；uHue：每顆小核的色相起點不同
-  m.userData.u = { uTime: { value: 0 }, uAmp: { value: amp }, uSeed: { value: seed }, uTint: { value: 0 }, uHue: { value: (seed * .137) % 1 } };
+  m.userData.u = { uTime: { value: 0 }, uAmp: { value: amp }, uSeed: { value: seed }, uDetail: { value: detail } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, m.userData.u);
     sh.vertexShader = NOISE + sh.vertexShader
@@ -31,11 +30,7 @@ export function liquidMetal(amp = 0.1, seed = 0) {
         vec3 fgP2 = position + fgB * fgE; fgP2 += fgN * fgD(fgP2);
         vec3 objectNormal = normalize(cross(fgP1 - fgP0, fgP2 - fgP0)); if (dot(objectNormal, fgN) < 0.) objectNormal = -objectNormal;`)
       .replace('#include <begin_vertex>', 'vec3 transformed = fgP0;');
-    sh.fragmentShader = 'uniform float uTint; uniform float uHue;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
-      #include <dithering_fragment>
-      float fgFr = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.2);
-      vec3 fgHue = .5 + .5 * cos(6.2831 * (fgFr * 1.1 + uHue + vec3(0., .33, .67)));
-      gl_FragColor.rgb += fgHue * fgFr * uTint * .6;`);
+
   };
   return m;
 }
@@ -60,42 +55,66 @@ export function startCore({ canvas, stage, head, cards, extra = [], flat = false
   const camera = new PerspectiveCamera(32, 1, 0.1, 100); camera.position.set(0, 0, 9);
   const coreMat = liquidMetal(0.1, 0);
   const core = new Mesh(new TorusGeometry(1.25, 0.5, flat ? 110 : 200, flat ? 200 : 360), coreMat); scene.add(core);
-  const blobs = flat ? [] : cards.map((_, i) => { const m = new Mesh(new IcosahedronGeometry(1, 36), liquidMetal(0.13, i * 7.3)); m.scale.setScalar(0); scene.add(m); return m; });
+  // 分化出來的小核：像水銀水滴，用彈簧跟著目標走（有一點慣性與回彈），移動時沿著方向拉長
+  const blobs = flat ? [] : cards.map((_, i) => { const m = new Mesh(new IcosahedronGeometry(1, 40), liquidMetal(0.2, i * 7.3, 0.04)); m.scale.setScalar(0); m.userData.v = new Vector3(); m.userData.p = new Vector3(); scene.add(m); return m; });
+  const X = new Vector3(1, 0, 0), tmp = new Vector3();
 
-  let mx = 0, my = 0, tx = 0, ty = 0; addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, { passive: true });
+  // 互動的「能量」：滑鼠移動、捲動越快，金屬表面被攪動得越厲害，停下來就慢慢平靜（像液體）
+  let mx = 0, my = 0, tx = 0, ty = 0, energy = 0, lastY = scrollY;
+  addEventListener('pointermove', (e) => { const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5; energy = Math.min(energy + Math.hypot(nx - tx, ny - ty) * 2.2, 1); tx = nx; ty = ny; }, { passive: true });
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
   const toWorld = (sx, sy) => { const v = new Vector3(sx / innerWidth * 2 - 1, -(sy / innerHeight) * 2 + 1, .5).unproject(camera); const d = v.sub(camera.position).normalize(); return camera.position.clone().add(d.multiplyScalar(-camera.position.z / d.z)); };
 
-  const T0 = performance.now(); let first = true, fixedT = null, running = true, raf = 0;
+  const T0 = performance.now(); let first = true, fixedT = null, running = true, raf = 0, last = 0, sp = 0, sa = 0, flow = 0;
   function frame(now) {
     raf = 0;
-    const time = fixedT ?? (now - T0) / 1000;
+    const time = fixedT ?? (now - T0) / 1000, dt = fixedT != null ? 1 / 60 : Math.min((now - (last || now)) / 1000, 1 / 20); last = now;
     mx += (tx - mx) * .05; my += (ty - my) * .05;
-    const a = flat ? 0 : ease(clamp(scrollY / innerHeight));
-    const p = flat ? 0 : clamp((scrollY - stage.offsetTop) / (stage.offsetHeight - innerHeight));
-    const split = ease(clamp(p / .32)), travel = ease(clamp((p - .2) / .45)), reveal = ease(clamp((p - .5) / .4));
+    energy = Math.min(energy + Math.abs(scrollY - lastY) / innerHeight * .9, 1); lastY = scrollY; energy *= Math.exp(-dt * 1.6);
+    // 捲動進度加上一點慣性，動作才順，不會一格一格跟著滾輪跳
+    const k = fixedT != null ? 1 : 1 - Math.exp(-dt * 5);
+    sa += ((flat ? 0 : clamp(scrollY / innerHeight)) - sa) * k;
+    sp += ((flat ? 0 : clamp((scrollY - stage.offsetTop) / (stage.offsetHeight - innerHeight))) - sp) * k;
+    const a = ease(sa), p = sp;
+    // 三段依序發生：分化（0–.3）→ 飛到各自的視窗（.18–.56）→ 水滴融進視窗、視窗從水滴的大小展開（.56–.86）
+    const split = ease(clamp(p / .3)), travel = ease(clamp((p - .18) / .38)), reveal = ease(clamp((p - .56) / .3));
     camera.position.set(mx * .25, -my * .18, lerp(9, 11.5, split)); camera.lookAt(0, 0, 0);
-    coreMat.userData.u.uTime.value = time; coreMat.userData.u.uAmp.value = .1 + .08 * a + .06 * split;
-    coreMat.userData.u.uTint.value = .8 * Math.sin(Math.PI * clamp(split * 1.1)); // 核心開始分化時泛起一點彩色
+    // 核心：表面持續流動（時間走快一點），被攪動時起伏變大，再慢慢收回
+    flow += dt * (2.2 + energy * 6); coreMat.userData.u.uTime.value = fixedT != null ? time * 2.2 : flow;
+    coreMat.userData.u.uAmp.value = .11 + .05 * Math.sin(time * .8) + .16 * energy + .08 * a + .1 * split;
     const homeX = flat ? 0 : 2.05, homeY = flat ? 1.3 : .2;
     const mfade = flat ? 1 - ease(clamp(scrollY / (innerHeight * .55))) : 1;
     core.position.set(lerp(homeX, 0, a), lerp(homeY, 0, a) + (flat ? scrollY / innerHeight * 3 : 0), 0);
     core.rotation.set(.55 + time * .05 + a * .8, time * .11 + mx * .3, .25 + my * .2);
     core.scale.setScalar((flat ? .42 : .9) * mfade * (1 - split * .999) * (1 + .03 * Math.sin(time * .7)));
     if (!flat) {
+      const pxPerUnit = innerHeight / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.position.z);
       cards.forEach((c, i) => {
         const r = c.getBoundingClientRect(), tgt = toWorld(r.left + r.width / 2, r.top + r.height / 2);
-        const ang = i / cards.length * Math.PI * 2 + time * .05, burst = new Vector3(Math.cos(ang) * 1.4, Math.sin(ang) * .9, Math.sin(ang * 2) * .4);
-        const m = blobs[i]; m.material.userData.u.uTime.value = time + i;
-        m.position.copy(burst.multiplyScalar(split)).lerp(tgt, travel);
-        m.scale.setScalar(split * lerp(.55, Math.min(r.width, r.height) / innerHeight * (camera.position.z * .42) * .32, travel) * (1 - ease(clamp((reveal - .35) / .5))));
-        m.rotation.set(time * .2 + i, time * .15, 0);
-        m.material.userData.u.uTint.value = split * (1 - travel * .55); // 小核散開時帶彩，飛到定位時慢慢收回銀色
-        c.style.setProperty('--r', `${reveal * 160}%`);
+        const ang = i / cards.length * Math.PI * 2 + time * .06, burst = new Vector3(Math.cos(ang) * 1.5, Math.sin(ang) * .95, Math.sin(ang * 2) * .4);
+        const m = blobs[i], u = m.userData;
+        m.material.userData.u.uTime.value = (fixedT != null ? time * 2.2 : flow) * 1.3 + i * 3; // 水滴表面流動得更快
+        m.material.userData.u.uAmp.value = .17 + .06 * energy + Math.min(u.v.length() * .03, .1); // 大而慢的晃動（像水滴），動得越快晃得越多
+        // 目標位置：從核心散開，再飛到視窗中央；用彈簧追上去（有一點回彈），停下時才像液體
+        const want = burst.multiplyScalar(split).lerp(tgt, travel);
+        if (fixedT != null) { u.p.copy(want); u.v.set(0, 0, 0); }
+        else { const acc = tmp.copy(want).sub(u.p).multiplyScalar(90).addScaledVector(u.v, -13); u.v.addScaledVector(acc, dt); u.p.addScaledVector(u.v, dt); }
+        m.position.copy(u.p);
+        // 大小：散開時中等，到定位時剛好塞進視窗的短邊；融進視窗時縮小消失
+        const size = split * lerp(.5, Math.min(r.width, r.height) * .3 / pxPerUnit, travel) * (1 - ease(clamp(reveal * 1.6)));
+        // 移動時沿著速度方向拉長、側面變扁（水滴的感覺）
+        const sp2 = u.v.length(), st = Math.min(sp2 * .09, .45);
+        if (sp2 > .001) m.quaternion.setFromUnitVectors(X, tmp.copy(u.v).normalize()); 
+        m.scale.set(size * (1 + st), size / (1 + st * .6), size / (1 + st * .6));
+        // 視窗：從水滴的大小（圓角很大）展開成完整的圓角矩形；影像由模糊變清楚，文字最後才出現
+        const r0 = Math.max(size * pxPerUnit, 6), hw = lerp(r0, r.width / 2, reveal), hh = lerp(r0, r.height / 2, reveal);
+        c.style.setProperty('--ix', `${Math.max(r.width / 2 - hw, 0)}px`); c.style.setProperty('--iy', `${Math.max(r.height / 2 - hh, 0)}px`);
+        c.style.setProperty('--rr', `${lerp(r0, 14, reveal)}px`); c.style.setProperty('--blur', `${(1 - reveal) * 16}px`);
+        c.style.setProperty('--mo', clamp((reveal - .72) / .28)); c.style.visibility = reveal > .001 ? 'visible' : 'hidden';
       });
-      extra.forEach((c) => c.style.setProperty('--r', `${reveal * 160}%`));
-      head.style.setProperty('--hp', ease(clamp((p - .45) / .3)));
+      extra.forEach((c) => { c.style.opacity = clamp((reveal - .6) / .4); });
+      head.style.setProperty('--hp', ease(clamp((p - .5) / .3)));
     }
     renderer.render(scene, camera);
     if (first) { first = false; onFirstFrame && onFirstFrame(); }
