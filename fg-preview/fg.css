@@ -53,10 +53,11 @@ body.nogl .still { display:block; }
 .eco-head { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:22px; opacity:var(--hp,0); transform:translateY(calc((1 - var(--hp,0)) * 24px)); }
 .eco-head p { max-width:28em; color:var(--dim); font-size:14px; }
 .grid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:1fr 1fr 1fr; gap:12px; }
-.card { position:relative; overflow:hidden; border-radius:14px; background:var(--card); clip-path:circle(var(--r,0%) at 50% 50%); outline:none; }
-.card .img { position:absolute; inset:0; background-size:cover; background-position:center; transform:scale(1.04); transition:transform 1.2s var(--ease), filter .9s; }
+.card { position:relative; overflow:hidden; border-radius:14px; background:var(--card); clip-path:inset(var(--iy,0px) var(--ix,0px) round var(--rr,14px)); outline:none; }
+.card .img { position:absolute; inset:0; background-size:cover; background-position:center; transform:scale(1.04); filter:blur(var(--blur,0px)); transition:transform 1.2s var(--ease); }
+.card .meta, .card .st, .card .ex { opacity:var(--mo,1); }
 .card video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.card:hover .img, .card:focus-visible .img { transform:scale(1.09); filter:brightness(1.08); }
+.card:hover .img, .card:focus-visible .img { transform:scale(1.09); }
 .card::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg, rgba(8,9,11,.94), rgba(8,9,11,.58) 42%, rgba(8,9,11,0) 78%); pointer-events:none; }
 .card .meta { position:absolute; z-index:2; left:20px; right:20px; bottom:18px; }
 .card .no { font-size:11.5px; letter-spacing:.18em; color:#c3c9d1; font-weight:500; text-transform:uppercase; }
@@ -168,7 +169,7 @@ footer { padding:64px var(--pad) 40px; border-top:1px solid var(--line); backgro
   .stage { height:auto; } .pin { position:relative; height:auto; padding-top:90px; }
   .eco-head { flex-direction:column; align-items:flex-start; --hp:1; }
   .grid { display:flex; flex-direction:column; }
-  .card { height:260px; --r:150% !important; } .c-1 { height:380px; } .c-more { height:150px; }
+  .card { height:260px; } .c-1 { height:380px; } .c-more { height:150px; }
   .card .go { opacity:1; transform:none; }
   .two, .steps, .works, .ventures, form.contact, .fgrid { grid-template-columns:1fr; }
   form.contact .full, form.contact .row { grid-column:auto; }
@@ -176,6 +177,6 @@ footer { padding:64px var(--pad) 40px; border-top:1px solid var(--line); backgro
 }
 /* 不用 3D 或減少動態：直接顯示事業矩陣 */
 body.nogl .stage, body.reduce .stage { height:auto; } body.nogl .pin, body.reduce .pin { position:relative; height:auto; }
-body.nogl .eco-head, body.reduce .eco-head { --hp:1; } body.nogl .card, body.reduce .card { --r:150% !important; }
+body.nogl .eco-head, body.reduce .eco-head { --hp:1; } body.nogl .card, body.reduce .card { --ix:0px !important; --iy:0px !important; --rr:14px !important; --blur:0px !important; --mo:1 !important; visibility:visible !important; }
 body.nogl .grid, body.reduce .grid { min-height:760px; }
 @media (prefers-reduced-motion: reduce) { .rv { opacity:1; transform:none; transition:none; } .card .img, .expand { transition:none; } html { scroll-behavior:auto; } }
