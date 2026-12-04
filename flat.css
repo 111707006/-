@@ -114,8 +114,6 @@ body.flat [data-fx].in { opacity: 1; transform: none; filter: none; }
   .f-ops .f-media { order: -1; }
   .f-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .f-cards { grid-template-columns: 1fr; gap: 18px; }
-  /* 手機：方案卡片一張一張疊上來 */
-  .f-plan { position: sticky; top: 70px; }
 }
 @media (max-width: 640px) {
   .f-sec { padding-top: 84px; padding-bottom: 84px; }
@@ -126,6 +124,35 @@ body.flat [data-fx].in { opacity: 1; transform: none; filter: none; }
   body.flat .rail { display: none; }
   body.flat .panel p { font-size: 15px; }
 }
+
+/* 手機：一段一段地滑。每一段剛好一個畫面高，手指一滑就停在下一段的開頭 */
+@media (max-width: 760px) {
+  html:has(body.flat) { scroll-snap-type: y mandatory; }
+  .f-hero, .f-gvs, .f-work, .f-ops, .f-contact { min-height: 100vh; min-height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; }
+  .f-gvs, .f-work, .f-ops, .f-contact { display: flex; flex-direction: column; justify-content: center; padding-top: 70px; padding-bottom: 18px; }
+  .f-gvs, .f-ops { display: flex; gap: 26px; }
+  .f-contact { justify-content: flex-end; }
+  body.flat .f-contact .panel h2 { font-size: 30px; margin: 8px 0 12px; }
+  body.flat .f-contact .panel .acts { margin-top: 16px; }
+  body.flat .f-contact .panel .foot { margin-top: 14px; }
+  body.flat .f-work .panel h2 { font-size: 30px; margin: 8px 0 12px; }
+  .f-marquee { display: none; }
+  /* 作品：六格改成橫向滑動的一排，整段放得進一個畫面 */
+  .f-work .f-text { margin-bottom: 16px; }
+  .f-grid { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * clamp(20px, 6vw, 96px)); padding: 0 clamp(20px, 6vw, 96px) 4px; scrollbar-width: none; }
+  .f-grid::-webkit-scrollbar { display: none; }
+  .f-card { flex: 0 0 37vw; scroll-snap-align: start; scroll-margin-left: clamp(20px, 6vw, 96px); }
+  .f-ad { margin-top: 10px; padding: 12px 16px; gap: 2px 14px; }
+  .f-ad b { font-size: 21px; }
+  .f-ad span { font-size: 12.5px; }
+  /* 方案：標題一段、三張卡片各一段 */
+  .f-plans { padding-top: 0; padding-bottom: 0; }
+  .f-head { min-height: 100vh; min-height: 100svh; margin: 0; display: flex; flex-direction: column; justify-content: center; scroll-snap-align: start; scroll-snap-stop: always; }
+  .f-cards { gap: 0; }
+  .f-plan { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 66px 0 12px; scroll-snap-align: start; scroll-snap-stop: always; }
+}
+/* 很矮的螢幕放不下一整段：改成靠近才吸過去，不強迫 */
+@media (max-width: 760px) and (max-height: 600px) { html:has(body.flat) { scroll-snap-type: y proximity; } }
 
 /* 支援 CSS 捲動動畫的瀏覽器：視差、字帶、進度條、首頁照片放大變暗 */
 @supports (animation-timeline: view()) {

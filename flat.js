@@ -116,7 +116,12 @@ export function buildFlat(c) {
   main.querySelectorAll('[data-fx]').forEach((el) => io.observe(el));
 
   // 玻璃板是照 1000px 寬設計的；平面版縮放成卡片的寬度（設計寬度改成 880，字大一點）
-  const fit = () => cards.querySelectorAll('.f-plan').forEach((w) => { const g = $('.wl.glass', w); if (g) g.style.zoom = (w.clientWidth / 880).toFixed(4); });
+  // 手機一段一段地滑時，每張卡片要放得進一個畫面：太高就再縮一點
+  const fit = () => cards.querySelectorAll('.f-plan').forEach((w) => {
+    const g = $('.wl.glass', w); if (!g) return;
+    let z = w.clientWidth / 880; g.style.zoom = z.toFixed(4);
+    if (getComputedStyle(w).scrollSnapAlign !== 'none') { const room = innerHeight - 82, h = g.getBoundingClientRect().height; if (h > room) g.style.zoom = (z * room / h).toFixed(4); }
+  });
   fit(); addEventListener('resize', fit);
 
   // 右邊的站點導覽、頂端的陰影、首頁的「往下滑」提示
