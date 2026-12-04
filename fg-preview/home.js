@@ -63,6 +63,7 @@ function applyLang() {
   $('#steps').innerHTML = T.steps.map((s, i) => `<div class="rv in" style="--i:${i}"><span class="n">${s.n}</span><b>${s.t}</b><span>${s[lang]}</span></div>`).join('');
   works.querySelectorAll('.work').forEach((b) => { const w = WORKS.find((x) => x.id === b.dataset.id); $('.wt', b).textContent = w[lang]; });
   $('#ventures').innerHTML = BUSINESSES.filter((b) => b.status !== 'active').map((b) => `<a class="venture" href="${b.route}"><span class="st">${STATUS[b.status][lang]}</span><b>${b.name}</b><span>${b.en}</span></a>`).join('')
+    + BUSINESSES.flatMap((b) => (b.items || []).map((it) => `<a class="venture" href="${it.url}" target="_blank" rel="noopener"><span class="st">${STATUS[it.status][lang]}</span><b>${it.name} ↗</b><span>${b.name} · ${it[lang]}</span></a>`)).join('')
     + `<div class="venture"><span class="st">${tx(STATUS.dev)}</span><b>Next venture</b><span>${lang === 'en' ? 'More to come' : '更多事業規劃中'}</span></div>`;
   const sel = $('#bizSel'), cur = sel.value || qs.get('biz') || '';
   sel.innerHTML = `<option value="">${tx(T.f.notSure)}</option>` + BUSINESSES.map((b) => `<option value="${b.id}">${b.name} — ${b.en}</option>`).join(''); sel.value = cur;

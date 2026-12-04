@@ -15,8 +15,10 @@ float fgD(vec3 p){ return uAmp * (snoise(p * .62 + vec3(uSeed, 0., uTime * .1)) 
 `;
 // 液態金屬：頂點噪聲讓表面緩慢呼吸、變形；法線用鄰點重算，反射才自然
 export function liquidMetal(amp = 0.1, seed = 0) {
-  const m = new MeshPhysicalMaterial({ color: LOOK.metal, metalness: 1, roughness: LOOK.rough, clearcoat: 0.7, clearcoatRoughness: 0.1, envMapIntensity: 1.25 });
-  m.userData.u = { uTime: { value: 0 }, uAmp: { value: amp }, uSeed: { value: seed } };
+    const m = new MeshPhysicalMaterial({ color: LOOK.metal, metalness: 1, roughness: LOOK.rough, clearcoat: 0.7, clearcoatRoughness: 0.1, envMapIntensity: 1.25,
+  });
+  // uTint：散開的時候在邊緣泛起一點微微的彩色（像油膜上的光），平常是 0；uHue：每顆小核的色相起點不同
+  m.userData.u = { uTime: { value: 0 }, uAmp: { value: amp }, uSeed: { value: seed }, uTint: { value: 0 }, uHue: { value: (seed * .137) % 1 } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, m.userData.u);
     sh.vertexShader = NOISE + sh.vertexShader
@@ -29,6 +31,11 @@ export function liquidMetal(amp = 0.1, seed = 0) {
         vec3 fgP2 = position + fgB * fgE; fgP2 += fgN * fgD(fgP2);
         vec3 objectNormal = normalize(cross(fgP1 - fgP0, fgP2 - fgP0)); if (dot(objectNormal, fgN) < 0.) objectNormal = -objectNormal;`)
       .replace('#include <begin_vertex>', 'vec3 transformed = fgP0;');
+    sh.fragmentShader = 'uniform float uTint; uniform float uHue;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
+      #include <dithering_fragment>
+      float fgFr = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.2);
+      vec3 fgHue = .5 + .5 * cos(6.2831 * (fgFr * 1.1 + uHue + vec3(0., .33, .67)));
+      gl_FragColor.rgb += fgHue * fgFr * uTint * .6;`);
   };
   return m;
 }
@@ -70,6 +77,7 @@ export function startCore({ canvas, stage, head, cards, extra = [], flat = false
     const split = ease(clamp(p / .32)), travel = ease(clamp((p - .2) / .45)), reveal = ease(clamp((p - .5) / .4));
     camera.position.set(mx * .25, -my * .18, lerp(9, 11.5, split)); camera.lookAt(0, 0, 0);
     coreMat.userData.u.uTime.value = time; coreMat.userData.u.uAmp.value = .1 + .08 * a + .06 * split;
+    coreMat.userData.u.uTint.value = .8 * Math.sin(Math.PI * clamp(split * 1.1)); // 核心開始分化時泛起一點彩色
     const homeX = flat ? 0 : 2.05, homeY = flat ? 1.3 : .2;
     const mfade = flat ? 1 - ease(clamp(scrollY / (innerHeight * .55))) : 1;
     core.position.set(lerp(homeX, 0, a), lerp(homeY, 0, a) + (flat ? scrollY / innerHeight * 3 : 0), 0);
@@ -83,6 +91,7 @@ export function startCore({ canvas, stage, head, cards, extra = [], flat = false
         m.position.copy(burst.multiplyScalar(split)).lerp(tgt, travel);
         m.scale.setScalar(split * lerp(.55, Math.min(r.width, r.height) / innerHeight * (camera.position.z * .42) * .32, travel) * (1 - ease(clamp((reveal - .35) / .5))));
         m.rotation.set(time * .2 + i, time * .15, 0);
+        m.material.userData.u.uTint.value = split * (1 - travel * .55); // 小核散開時帶彩，飛到定位時慢慢收回銀色
         c.style.setProperty('--r', `${reveal * 160}%`);
       });
       extra.forEach((c) => c.style.setProperty('--r', `${reveal * 160}%`));
