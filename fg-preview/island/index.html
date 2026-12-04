@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
-body{--bg:#eceeef;--sky:linear-gradient(180deg,#f6f7f6 0%,#e9edee 55%,#e4e8ea 100%);--ink:#15171a;--dim:#5b5f66;--line:rgba(21,23,26,.12);--acc:#9a7b55;--card:rgba(255,255,255,.78);--chip:rgba(255,255,255,.72);--chipOn:#15171a;--chipOnInk:#fff;
+body{--bg:#eceeef;--sky:linear-gradient(180deg,#f4f8f8 0%,#e3eef0 50%,#d9e8ea 100%);--ink:#15171a;--dim:#5b5f66;--line:rgba(21,23,26,.12);--acc:#9a7b55;--card:rgba(255,255,255,.78);--chip:rgba(255,255,255,.72);--chipOn:#15171a;--chipOnInk:#fff;
   background:var(--bg);color:var(--ink);font-family:Jost,"Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased}
 body.dusk{--bg:#17181d;--sky:linear-gradient(180deg,#14161f 0%,#232530 55%,#262832 100%);--ink:#f4efe8;--dim:#bcb1a4;--line:rgba(244,239,232,.14);--acc:#e8b27a;--card:rgba(28,29,36,.8);--chip:rgba(26,27,34,.62);--chipOn:#f4efe8;--chipOnInk:#1a120b}
 .nav{position:fixed;z-index:10;top:0;left:0;right:0;display:flex;align-items:center;gap:34px;padding:22px clamp(18px,4vw,56px);font-size:14px}
@@ -24,7 +24,7 @@ body.dusk{--bg:#17181d;--sky:linear-gradient(180deg,#14161f 0%,#232530 55%,#2628
 #pins{position:absolute;inset:0;z-index:3;pointer-events:none}
 .pin{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;transition:opacity .3s}
 .pin .tag{display:flex;align-items:baseline;gap:7px;padding:7px 12px;border-radius:99px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.08);transition:transform .25s,background .25s,color .25s}
-.pin b{font:700 14px "Noto Sans TC"}.pin small{font-size:10px;letter-spacing:.14em;color:var(--dim)}
+.pin .dot{width:8px;height:8px;border-radius:50%;background:var(--c);align-self:center}.pin b{font:700 14px "Noto Sans TC"}.pin small{font-size:10px;letter-spacing:.14em;color:var(--dim)}
 .pin.on{z-index:2}.pin .stem{width:1px;height:16px;background:var(--ink);opacity:.35}
 .pin .more{max-width:0;max-height:0;overflow:hidden;opacity:0;transition:opacity .25s}
 .pin.on .tag{transform:scale(1.08);background:var(--chipOn);color:var(--chipOnInk)}.pin.on small{color:inherit;opacity:.7}
@@ -33,7 +33,7 @@ body.dusk{--bg:#17181d;--sky:linear-gradient(180deg,#14161f 0%,#232530 55%,#2628
 .dim .pin:not(.on){opacity:.45}
 .bar{position:absolute;z-index:4;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);bottom:28px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 .chip{display:block;padding:14px 16px 16px;border-radius:14px;background:var(--chip);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);transition:background .25s,color .25s,transform .25s}
-.chip small{font-size:10px;letter-spacing:.18em;color:var(--dim)}.chip b{display:block;font:700 17px "Noto Sans TC";margin:5px 0 3px}.chip span{font-size:12px;color:var(--dim);line-height:1.55}
+.chip{border-top:3px solid var(--c)}.chip small{font-size:10px;letter-spacing:.18em;color:var(--dim)}.chip b{display:block;font:700 17px "Noto Sans TC";margin:5px 0 3px}.chip span{font-size:12px;color:var(--dim);line-height:1.55}
 .chip.on{background:var(--chipOn);color:var(--chipOnInk);transform:translateY(-4px)}.chip.on small,.chip.on span{color:inherit;opacity:.75}
 .fade{position:fixed;inset:0;z-index:50;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s}body.leaving .fade{opacity:1}
 /* 下方：服務方塊 */
@@ -73,20 +73,20 @@ footer{padding:50px clamp(18px,4vw,64px);font-size:13px;color:var(--dim)}
 <div class="fade"></div>
 <script type="module">
 const ITEMS = [
-  { id: 'gvs', zh: '全球影像服務', en: 'GVS', sub: 'Global Video Service', desc: '影片製作・短影音・2D／3D 動畫', long: '品牌影片、企業影音、社群短影音與動畫，一站完成。', st: '營運中', img: '../../assets/flat/hero-1600.jpg', route: '../../' },
-  { id: 'music', zh: '音樂製作', en: 'FG MUSIC', sub: 'Music & Sound', desc: '品牌配樂・編曲・聲音設計', long: '為品牌、廣告與影片打造專屬音樂與聲音。', st: '即將推出', img: '../assets/covers/music.jpg', route: '../music/' },
-  { id: 'growth', zh: '行銷成長', en: 'FG GROWTH', sub: 'Marketing & Growth', desc: '廣告投放・品牌策略・成效預估', long: '依產業數據規劃廣告投放，提供成效預估。', st: '營運中', img: '../assets/covers/growth.jpg', route: '../growth/' },
-  { id: 'labs', zh: 'AI 實驗室', en: 'FG LABS', sub: 'AI & Innovation', desc: '企業 AI 導入・流程自動化', long: '把 AI 導入你的工作流程，讓團隊更快更穩。', st: '開發中', img: '../assets/covers/labs.jpg', route: '../labs/' },
-  { id: 'digital', zh: '數位開發', en: 'FG DIGITAL', sub: 'Digital Products', desc: '網站・企業系統・QR 點餐', long: '品牌網站、企業內部系統與點餐等商業工具。', st: '開發中', img: '../assets/covers/digital.jpg', route: '../digital/' },
-  { id: 'brands', zh: '自有品牌', en: 'FG BRANDS', sub: 'Commerce & Brands', desc: '跨國電商・創意商品', long: 'FG 自己經營的消費品牌與跨國電商。', st: '開發中', img: '../assets/covers/brands.jpg', route: '../brands/' },
+  { id: 'gvs', c: '#d9a25f', zh: '全球影像服務', en: 'GVS', sub: 'Global Video Service', desc: '影片製作・短影音・2D／3D 動畫', long: '品牌影片、企業影音、社群短影音與動畫，一站完成。', st: '營運中', img: '../../assets/flat/hero-1600.jpg', route: '../../' },
+  { id: 'music', c: '#e07a6a', zh: '音樂製作', en: 'FG MUSIC', sub: 'Music & Sound', desc: '品牌配樂・編曲・聲音設計', long: '為品牌、廣告與影片打造專屬音樂與聲音。', st: '即將推出', img: '../assets/covers/music.jpg', route: '../music/' },
+  { id: 'growth', c: '#4fa58a', zh: '行銷成長', en: 'FG GROWTH', sub: 'Marketing & Growth', desc: '廣告投放・品牌策略・成效預估', long: '依產業數據規劃廣告投放，提供成效預估。', st: '營運中', img: '../assets/covers/growth.jpg', route: '../growth/' },
+  { id: 'labs', c: '#7d7fd8', zh: 'AI 實驗室', en: 'FG LABS', sub: 'AI & Innovation', desc: '企業 AI 導入・流程自動化', long: '把 AI 導入你的工作流程，讓團隊更快更穩。', st: '開發中', img: '../assets/covers/labs.jpg', route: '../labs/' },
+  { id: 'digital', c: '#4a9fd8', zh: '數位開發', en: 'FG DIGITAL', sub: 'Digital Products', desc: '網站・企業系統・QR 點餐', long: '品牌網站、企業內部系統與點餐等商業工具。', st: '開發中', img: '../assets/covers/digital.jpg', route: '../digital/' },
+  { id: 'brands', c: '#e08a45', zh: '自有品牌', en: 'FG BRANDS', sub: 'Commerce & Brands', desc: '跨國電商・創意商品', long: 'FG 自己經營的消費品牌與跨國電商。', st: '開發中', img: '../assets/covers/brands.jpg', route: '../brands/' },
 ];
 const qs = new URLSearchParams(location.search), mood = qs.get('mood') === 'dusk' ? 'dusk' : 'day';
 document.body.classList.toggle('dusk', mood === 'dusk');
 document.querySelectorAll('.mood a').forEach((a) => a.classList.toggle('on', a.dataset.m === mood));
 const $ = (s) => document.querySelector(s), hero = $('#hero');
-$('#bar').innerHTML = ITEMS.map((s) => `<a class="chip" data-id="${s.id}" href="${s.route}"><small>${s.en}</small><b>${s.zh}</b><span>${s.desc}</span></a>`).join('');
+$('#bar').innerHTML = ITEMS.map((s) => `<a class="chip" data-id="${s.id}" href="${s.route}" style="--c:${s.c}"><small>${s.en}</small><b>${s.zh}</b><span>${s.desc}</span></a>`).join('');
 $('#bento').innerHTML = ITEMS.map((s) => `<a class="tile" data-id="${s.id}" href="${s.route}" style="background-image:url('${s.img}')"><span class="st">${s.st}</span><span class="ar">↗</span><div class="m"><small>${s.en} · ${s.sub.toUpperCase()}</small><b>${s.zh}</b><p>${s.desc}</p></div></a>`).join('');
-$('#pins').innerHTML = ITEMS.map((s) => `<div class="pin" data-id="${s.id}"><div class="more">${s.long}<em>${s.st}・點擊進入 →</em></div><div class="tag"><b>${s.zh}</b><small>${s.en}</small></div><div class="stem"></div></div>`).join('');
+$('#pins').innerHTML = ITEMS.map((s) => `<div class="pin" data-id="${s.id}"><div class="more">${s.long}<em>${s.st}・點擊進入 →</em></div><div class="tag" style="--c:${s.c}"><i class="dot"></i><b>${s.zh}</b><small>${s.en}</small></div><div class="stem"></div></div>`).join('');
 const pins = Object.fromEntries([...document.querySelectorAll('.pin')].map((p) => [p.dataset.id, p]));
 const chips = [...document.querySelectorAll('.chip')];
 let island = null;

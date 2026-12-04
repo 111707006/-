@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 
 const MOODS = {
-  day: { fog: [0xe4e8ea, 60, 125], sea: 0xb9ccd3, sand: 0xe9e1d1, land: 0xf2f0ea, grass: 0xd9e1cf, build: 0xf7f6f2, dark: 0x45484e, brick: 0x6b625a, pave: 0xe6e3dc, glass: 0xd6e3ea, glow: 0xffefd2, glowI: 0.35, metal: 0x9aa2ab,
-    hemi: [0xffffff, 0xa9b4bb, 1.25], sun: [0xfff6ea, 3.1], sunPos: [14, 24, 10], exposure: 1.0, tree: [0xa8bc9f, 0x8fa88a], accent: 0x9a7b55, cloud: 1 },
-  dusk: { fog: [0x262832, 58, 120], sea: 0x2c4150, sand: 0x7a6e60, land: 0x5c5852, grass: 0x535c50, build: 0xd9d2c6, dark: 0x2a2c32, brick: 0x4a423c, pave: 0x6e6a64, glass: 0x6f8796, glow: 0xffc27e, glowI: 2.6, metal: 0x8a8f96,
-    hemi: [0xb3c2ea, 0x34363e, 1.15], sun: [0xffc29a, 1.5], sunPos: [-16, 10, -4], exposure: 1.12, tree: [0x62735c, 0x56695a], accent: 0xe8b27a, cloud: 0 },
+  day: { fog: [0xd9e8ea, 62, 130], sea: 0x8fc8d0, sand: 0xf0e0c0, land: 0xe9dcc2, grass: 0xbfd69a, build: 0xfbf8f2, dark: 0x3f434a, brick: 0x8a6a58, pave: 0xece4d6, glass: 0xc9e2ee, glow: 0xffefd2, glowI: 0.35, metal: 0x9aa2ab,
+    hemi: [0xffffff, 0xa9b4bb, 1.25], sun: [0xfff6ea, 3.1], sunPos: [14, 24, 10], exposure: 1.0, tree: [0x7fb06f, 0x5e9a66, 0xa3c46f, 0x4f8a6a, 0xe2a05a], accent: 0x9a7b55, cloud: 1, shoal: 0xc4e6e4, foam: 0xffffff, rock: 0xb9b2a6 },
+  dusk: { fog: [0x262832, 58, 120], sea: 0x2b4d5e, sand: 0x86745e, land: 0x6a5f52, grass: 0x56684f, build: 0xd9d2c6, dark: 0x2a2c32, brick: 0x4a423c, pave: 0x6e6a64, glass: 0x6f8796, glow: 0xffc27e, glowI: 2.6, metal: 0x8a8f96,
+    hemi: [0xb3c2ea, 0x34363e, 1.15], sun: [0xffc29a, 1.5], sunPos: [-16, 10, -4], exposure: 1.12, tree: [0x5d7a52, 0x4a6b55, 0x6f8352, 0x40604f, 0x9a6f45], accent: 0xe8b27a, cloud: 0, shoal: 0x3f6a72, foam: 0xd8e4e8, rock: 0x6a655f },
 };
 
 // 島上的六個區域：位置配合鏡頭（GVS 在最前面）
@@ -52,15 +52,18 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   const beach = mesh(slab(shape, 1.2, 0.5), M(P.sand), 0, -0.22, 0, world); beach.scale.set(1.07, 1, 1.07);
   const sea = new THREE.Mesh(new THREE.CircleGeometry(140, 64), M(P.sea, { roughness: 0.32, metalness: 0.15 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.95; sea.receiveShadow = true; world.add(sea);
   // 淺灘的一圈亮色
-  const shoal = new THREE.Mesh(new THREE.CircleGeometry(14.5, 64), M(P.sea, { roughness: 0.5, transparent: true, opacity: 0.55, color: new THREE.Color(P.sea).lerp(new THREE.Color(P.sand), 0.45) })); shoal.rotation.x = -Math.PI / 2; shoal.position.y = -0.93; world.add(shoal);
+  const flat = (sc, col, y, op) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(shape, 2), M(col, { roughness: 0.4, transparent: op < 1, opacity: op })); m.rotation.x = -Math.PI / 2; m.scale.set(sc, sc, 1); m.position.y = y; m.receiveShadow = true; world.add(m); return m; };
+  flat(1.32, P.shoal, -0.94, 0.7); flat(1.2, P.shoal, -0.935, 0.8); const foam = flat(1.115, P.foam, -0.93, 0.55);
 
   // 中央廣場與通往各區的步道
   mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.08, 48), mats.pave, 0, 0.04, 0, world);
-  const hq = new THREE.Group(); world.add(hq);
-  mesh(new THREE.BoxGeometry(0.7, 2.6, 0.7), mats.build, 0, 1.3, 0, hq); mesh(new THREE.BoxGeometry(0.72, 0.12, 0.72), GLOW(1), 0, 2.2, 0, hq);
+  mesh(new THREE.CylinderGeometry(1.0, 1.05, 0.22, 48), mats.build, 0, 0.11, 0, world);
+  const water = mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.05, 48), M(0x7cc6d6, { roughness: 0.15, metalness: 0.2, emissive: 0x3a8fa3, emissiveIntensity: mood === 'dusk' ? 0.6 : 0.1 }), 0, 0.2, 0, world);
+  mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.7, 16), mats.build, 0, 0.45, 0, world); const spray = mesh(new THREE.SphereGeometry(0.2, 16, 12), M(0xdff3f7, { transparent: true, opacity: 0.75, roughness: 0.2 }), 0, 0.85, 0, world);
   for (const [x, z] of Object.values(SPOTS)) { const d = Math.hypot(x, z), a = Math.atan2(x, z); const p = mesh(new THREE.BoxGeometry(0.55, 0.05, d - 3.6), mats.pave, Math.sin(a) * (1.8 + (d - 3.6) / 2), 0.025, Math.cos(a) * (1.8 + (d - 3.6) / 2), world); p.rotation.y = a; }
 
   // ---------- 建築 ----------
+  const C = Object.fromEntries(items.map((it) => [it.id, new THREE.Color(it.c)])); const AC = (id, o = {}) => M(C[id], { roughness: 0.6, ...o });
   const B = {};
   B.gvs = (g) => { // 全球影像服務：兩片深色牆中間一座發光的格柵量體（跟 GVS 網站的入口建築同一個意象）
     mesh(new THREE.BoxGeometry(3.4, 0.12, 3.0), mats.pave, 0, 0.06, 0, g);
@@ -69,6 +72,9 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
     for (let i = 0; i < 18; i++) mesh(new THREE.BoxGeometry(0.035, 1.15, 0.05), mats.build, -1.2 + i * 0.141, 1.6, 0.76, g);
     mesh(new THREE.BoxGeometry(2.1, 0.95, 1.3), mats.dark, 0, 0.55, -0.2, g); mesh(new THREE.BoxGeometry(1.2, 0.6, 0.02), GLOW(1.3), 0, 0.45, 0.46, g);
     for (let i = 0; i < 4; i++) mesh(new THREE.BoxGeometry(1.8 - i * 0.12, 0.03, 0.05), GLOW(1.6), 0, 0.13, 0.75 + i * 0.22, g);
+    for (const x of [-1.25, -0.95, 0.95, 1.25]) { mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.3, 6), mats.dark, x, 0.65, 1.45, g); const f = mesh(new THREE.BoxGeometry(0.02, 0.32, 0.22), AC('gvs'), x, 1.12, 1.56, g); f.userData.flag = x; }
+    mesh(new THREE.BoxGeometry(0.4, 0.18, 0.3), mats.build, -1.55, 2.39, -0.6, g); mesh(new THREE.BoxGeometry(0.4, 0.18, 0.3), mats.build, 1.55, 2.39, 0.3, g);
+    mesh(new THREE.BoxGeometry(2.52, 0.06, 1.72), AC('gvs'), 0, 2.2, -0.1, g);
     return 2.6;
   };
   B.music = (g) => { // 音樂製作：圓形錄音棟，屋頂是一圈圈聲波
@@ -77,12 +83,18 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
     for (const r of [0.35, 0.62, 0.89, 1.16]) { const t = mesh(new THREE.TorusGeometry(r, 0.045, 10, 72), mats.metal, 0, 1.14, 0, g); t.rotation.x = Math.PI / 2; t.userData.wave = r; }
     mesh(new THREE.SphereGeometry(0.16, 24, 16), mats.metal, 0, 1.2, 0, g);
     mesh(new THREE.BoxGeometry(1.3, 0.62, 0.95), mats.build, 1.35, 0.31, 0.75, g); mesh(new THREE.BoxGeometry(0.9, 0.28, 0.02), GLOW(1.2), 1.35, 0.36, 1.23, g);
+    mesh(new THREE.CylinderGeometry(1.46, 1.46, 0.12, 64), AC('music'), 0, 1.04, 0, g); mesh(new THREE.BoxGeometry(1.34, 0.06, 0.99), AC('music'), 1.35, 0.65, 0.75, g);
+    // 戶外小舞台與喇叭
+    mesh(new THREE.BoxGeometry(1.3, 0.14, 0.8), mats.dark, -1.15, 0.07, 1.35, g); const cv = mesh(new THREE.BoxGeometry(1.4, 0.05, 0.9), AC('music'), -1.15, 0.85, 1.35, g); cv.rotation.x = -0.12;
+    for (const x of [-1.8, -0.5]) { mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.8, 6), mats.dark, x, 0.45, 1.0, g); mesh(new THREE.BoxGeometry(0.2, 0.3, 0.18), mats.dark, x, 0.29, 1.72, g); mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 16), mats.metal, x, 0.33, 1.82, g).rotation.x = Math.PI / 2; }
     return 1.8;
   };
   B.growth = (g) => { // 行銷成長：一排越來越高的大樓
     const H = [0.7, 1.1, 1.55, 2.05, 2.65, 3.35], wt = windowTex(4, 14, 0.55, 7);
     H.forEach((h, i) => { const m = M(P.build, { emissive: P.glow, emissiveMap: wt, emissiveIntensity: P.glowI * 0.9 }); const x = -1.55 + i * 0.62, z = 0.95 - i * 0.38;
-      const b = mesh(new THREE.BoxGeometry(0.56, h, 0.56), m, x, h / 2, z, g); b.material.emissiveMap = wt; mesh(new THREE.BoxGeometry(0.6, 0.06, 0.6), GLOW(1.4), x, h + 0.03, z, g); });
+      const b = mesh(new THREE.BoxGeometry(0.56, h, 0.56), m, x, h / 2, z, g); b.material.emissiveMap = wt; mesh(new THREE.BoxGeometry(0.6, 0.08, 0.6), AC('growth', { emissive: C.growth, emissiveIntensity: mood === 'dusk' ? 0.8 : 0.1 }), x, h + 0.04, z, g); if (i % 2) mesh(new THREE.BoxGeometry(0.18, 0.12, 0.18), mats.metal, x + 0.12, h + 0.14, z, g); });
+    const bt = barsTex(); mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6), mats.dark, 0.9, 0.55, 1.3, g); const bb = mesh(new THREE.PlaneGeometry(1.0, 0.6), M(0xffffff, { map: bt, emissive: C.growth, emissiveMap: bt, emissiveIntensity: mood === 'dusk' ? 1.4 : 0.3 }), 0.9, 1.3, 1.32, g);
+    mesh(new THREE.BoxGeometry(1.06, 0.66, 0.04), AC('growth'), 0.9, 1.3, 1.29, g);
     return 3.8;
   };
   B.labs = (g) => { // AI 實驗室：網格圓頂，裡面一顆玻璃核心
@@ -90,24 +102,33 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
     const ico = new THREE.IcosahedronGeometry(1.55, 1), e = new THREE.EdgesGeometry(ico), pos = e.attributes.position, a = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     for (let i = 0; i < pos.count; i += 2) { a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); if (a.y < -0.05 || b.y < -0.05) continue;
       const c = mesh(new THREE.CylinderGeometry(0.03, 0.03, a.distanceTo(b), 6), mats.metal, 0, 0, 0, g); c.position.copy(a).add(b).multiplyScalar(0.5); c.position.y += 0.16; c.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize()); }
-    const core = mesh(new THREE.SphereGeometry(0.75, 48, 32), M(P.glass, { emissive: P.glow, emissiveIntensity: P.glowI * 0.7, roughness: 0.1, metalness: 0.4 }), 0, 0.95, 0, g); core.userData.core = 1;
+    const core = mesh(new THREE.SphereGeometry(0.75, 48, 32), M(C.labs.clone().lerp(new THREE.Color(0xffffff), 0.35), { emissive: C.labs, emissiveIntensity: mood === 'dusk' ? 1.6 : 0.35, roughness: 0.1, metalness: 0.3 }), 0, 0.95, 0, g); core.userData.core = 1;
+    mesh(new THREE.TorusGeometry(1.78, 0.06, 8, 72), AC('labs'), 0, 0.17, 0, g).rotation.x = Math.PI / 2;
+    const dish = new THREE.Group(); dish.position.set(1.55, 0, 1.2); dish.userData.dish = 1; g.add(dish); mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.7, 8), mats.dark, 0, 0.35, 0, dish);
+    const d = mesh(new THREE.SphereGeometry(0.36, 24, 12, 0, Math.PI * 2, 0, Math.PI / 3), mats.build, 0, 0.8, 0, dish); d.rotation.x = -0.9; mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 6), mats.dark, 0, 0.95, 0.12, dish).rotation.x = -0.9;
+    mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 6), mats.metal, -1.4, 0.7, -1.0, g); mesh(new THREE.SphereGeometry(0.06, 12, 8), AC('labs', { emissive: C.labs, emissiveIntensity: 1.5 }), -1.4, 1.42, -1.0, g);
     return 2.0;
   };
   B.digital = (g) => { // 數位開發：辦公棟加上浮在空中的螢幕
-    const wt = windowTex(10, 6, 0.7, 3), m = M(P.build, { emissive: P.glow, emissiveMap: wt, emissiveIntensity: P.glowI });
+    const wt = windowTex(10, 6, 0.7, 3), m = M(P.build, { emissive: P.glow, emissiveMap: wt, emissiveIntensity: P.glowI }); mesh(new THREE.BoxGeometry(2.04, 0.12, 1.44), AC('digital'), 0, 0.06, -0.2, g);
     mesh(new THREE.BoxGeometry(2.0, 1.25, 1.4), m, 0, 0.625, -0.2, g); mesh(new THREE.BoxGeometry(2.1, 0.08, 1.5), mats.dark, 0, 1.29, -0.2, g);
     const bt = barsTex();
     [[-0.5, 1.95, 0.5, -0.18], [0.35, 2.45, 0.2, 0.12], [-0.1, 2.95, -0.1, -0.05]].forEach(([x, y, z, r], i) => {
       const s = new THREE.Group(); s.position.set(x, y, z); s.rotation.set(-0.1, r, 0); s.userData.bob = i; g.add(s);
-      mesh(new THREE.BoxGeometry(1.2, 0.72, 0.05), mats.dark, 0, 0, 0, s); mesh(new THREE.PlaneGeometry(1.1, 0.62), M(0xffffff, { emissive: P.glow, emissiveMap: bt, emissiveIntensity: Math.max(P.glowI, 0.8), map: bt }), 0, 0, 0.03, s);
+      mesh(new THREE.BoxGeometry(1.2, 0.72, 0.05), mats.dark, 0, 0, 0, s); mesh(new THREE.PlaneGeometry(1.1, 0.62), M(C.digital.clone().lerp(new THREE.Color(0xffffff), 0.6), { emissive: C.digital, emissiveMap: bt, emissiveIntensity: mood === 'dusk' ? 2 : 0.6, map: bt }), 0, 0, 0.03, s);
     });
+    for (let i = 0; i < 3; i++) { const sp = mesh(new THREE.BoxGeometry(0.5, 0.03, 0.35), M(0x2f4a78, { roughness: 0.3, metalness: 0.5 }), -0.6 + i * 0.6, 1.42, -0.5, g); sp.rotation.x = -0.35; }
     return 3.5;
   };
   B.brands = (g) => { // 自有品牌：市集商店 + 碼頭與貨船（跨國電商）
     const house = (w, h, d) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(0, h + w * 0.38); s.lineTo(-w / 2, h); s.closePath(); const geo = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); geo.translate(0, 0, -d / 2); return geo; };
     mesh(house(1.3, 0.7, 1.7), mats.build, 0.4, 0, 0.6, g).rotation.y = Math.PI / 2; mesh(house(1.0, 0.55, 1.2), mats.build, 0.7, 0, -1.0, g).rotation.y = Math.PI / 2;
     mesh(new THREE.BoxGeometry(0.02, 0.32, 1.0), GLOW(1.3), -0.26, 0.35, 0.6, g);
-    const aw = mesh(new THREE.BoxGeometry(0.5, 0.04, 1.3), M(P.accent), -0.48, 0.66, 0.6, g); aw.rotation.z = 0.35;
+    const aw = mesh(new THREE.BoxGeometry(0.5, 0.04, 1.3), AC('brands'), -0.48, 0.66, 0.6, g); aw.rotation.z = 0.35;
+    const UC = [0xe07a6a, 0xf0c05a, 0x5fa8c8, 0x7fb06f, 0xe08a45];
+    [[-0.6, -0.5], [-0.2, -1.2], [-1.0, -1.3], [-0.9, 0.1], [0.2, 1.9]].forEach(([x, z], i) => { mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), mats.dark, x, 0.25, z, g); mesh(new THREE.ConeGeometry(0.32, 0.16, 10), M(UC[i]), x, 0.56, z, g); mesh(new THREE.BoxGeometry(0.3, 0.2, 0.22), mats.build, x + 0.05, 0.1, z + 0.05, g); });
+    for (let i = 0; i < 9; i++) mesh(new THREE.BoxGeometry(0.4, 0.22, 0.24), M(UC[(i * 3) % 5]), -1.7 + (i % 3) * 0.02, 0.11 + Math.floor(i / 3) * 0.23 - (i > 5 ? 0 : 0), 1.25 - (i % 3) * 0.27, g);
+    const cr = new THREE.Group(); cr.position.set(-2.3, -0.5, -0.35); g.add(cr); mesh(new THREE.BoxGeometry(0.12, 1.9, 0.12), AC('brands'), 0, 0.95, 0, cr); const arm = mesh(new THREE.BoxGeometry(1.8, 0.1, 0.1), AC('brands'), -0.55, 1.85, 0, cr); arm.rotation.y = -0.5;
     // 碼頭與船
     mesh(new THREE.BoxGeometry(4.6, 0.1, 0.55), mats.pave, -3.2, -0.55, 0.2, g);
     for (let i = 0; i < 5; i++) mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 8), mats.dark, -1.4 - i * 0.9, -0.85, 0.42, g);
@@ -118,11 +139,12 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   };
 
   const zones = {}, hits = [];
-  const ringMat = () => new THREE.MeshBasicMaterial({ color: P.accent, transparent: true, opacity: 0, depthWrite: false });
+  const ringMat = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false });
   for (const it of items) {
     const [x, z] = SPOTS[it.id], g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z) + Math.PI; world.add(g);
-    mesh(new THREE.CylinderGeometry(2.35, 2.35, 0.05, 64), mats.pave, 0, 0.025, 0, g).castShadow = false;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(2.42, 2.62, 72), ringMat()); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.07; g.add(ring);
+    mesh(new THREE.CylinderGeometry(2.35, 2.35, 0.05, 64), M(new THREE.Color(P.pave).lerp(C[it.id], 0.14)), 0, 0.025, 0, g).castShadow = false;
+    mesh(new THREE.TorusGeometry(2.35, 0.04, 6, 96), AC(it.id), 0, 0.05, 0, g).rotation.x = Math.PI / 2;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(2.45, 2.7, 72), ringMat(C[it.id])); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.07; g.add(ring);
     const body = new THREE.Group(); g.add(body); const top = B[it.id](body);
     const hit = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, top + 0.6, 24), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = (top + 0.6) / 2; hit.userData.id = it.id; g.add(hit); hits.push(hit);
     zones[it.id] = { g, body, ring, top, lift: 0, anchor: new THREE.Vector3(x, top + 0.75, z) };
@@ -134,9 +156,33 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   const spots = [];
   for (let k = 0; k < 900 && spots.length < 95; k++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 9.4, x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (Math.hypot(x, z) < 2.3) continue; if (Object.values(SPOTS).some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 2.8 || segDist(x, z, sx, sz) < 0.7)) continue; spots.push([x, z, 0.6 + rnd() * 0.7, rnd() < 0.55]); }
-  const cones = spots.filter((p) => p[3]), balls = spots.filter((p) => !p[3]), dm = new THREE.Object3D();
-  const inst = (geo, mat, list, y) => { const im = new THREE.InstancedMesh(geo, mat, list.length); im.castShadow = im.receiveShadow = true; list.forEach(([x, z, k], i) => { dm.position.set(x, y * k, z); dm.scale.setScalar(k); dm.rotation.y = x * 3; dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); }); world.add(im); };
-  inst(new THREE.ConeGeometry(0.34, 1.0, 7), M(P.tree[0]), cones, 0.5); inst(new THREE.IcosahedronGeometry(0.36, 1), M(P.tree[1]), balls, 0.42);
+  const cones = spots.filter((p) => p[3]), balls = spots.filter((p) => !p[3]), dm = new THREE.Object3D(), col = new THREE.Color();
+  const inst = (geo, mat, list, y, colors, shadow = true) => { const im = new THREE.InstancedMesh(geo, mat, list.length); im.castShadow = shadow; im.receiveShadow = true;
+    list.forEach(([x, z, k, , yy], i) => { dm.position.set(x, (yy ?? 0) + y * k, z); dm.scale.setScalar(k); dm.rotation.set(0, x * 3 + z, 0); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); if (colors) im.setColorAt(i, col.set(colors[Math.floor(rnd() * colors.length)])); }); world.add(im); return im; };
+  const leaf = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+  inst(new THREE.ConeGeometry(0.34, 1.0, 7), leaf, cones, 0.62, P.tree.slice(0, 4)); inst(new THREE.IcosahedronGeometry(0.36, 1), leaf.clone(), balls, 0.55, P.tree);
+  inst(new THREE.CylinderGeometry(0.05, 0.06, 0.3, 6), M(0x7a5a43), spots, 0.12, null);
+  // 花叢
+  const fl = []; for (let k = 0; k < 3000 && fl.length < 260; k++) { const a = rnd() * Math.PI * 2, r = 2 + rnd() * 7.6, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Object.values(SPOTS).some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 2.5 || segDist(x, z, sx, sz) < 0.45)) continue; fl.push([x, z, 0.6 + rnd() * 0.6]); }
+  inst(new THREE.IcosahedronGeometry(0.08, 0), M(0xffffff), fl, 0.07, [0xf2a7b8, 0xf6d36b, 0xffffff, 0xb9a3e3, 0xf08a6a], false);
+  // 岸邊石頭
+  const rk = []; for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, r = 10.6 + 0.9 * Math.sin(3 * a + 0.5) + 0.5 * Math.sin(5 * a + 1.3) + 0.25 * Math.sin(9 * a); rk.push([Math.cos(a) * r * 1.09, Math.sin(a) * r * 1.09, 0.5 + rnd() * 0.9, 0, -0.75]); }
+  inst(new THREE.DodecahedronGeometry(0.3, 0), M(P.rock), rk, 0.1, null);
+  // 步道路燈
+  const lamps = []; for (const [x, z] of Object.values(SPOTS)) { const d = Math.hypot(x, z), ux = x / d, uz = z / d; for (let t = 2.4; t < d - 2.6; t += 1.25) for (const sd of [-1, 1]) lamps.push([ux * t + uz * 0.45 * sd, uz * t - ux * 0.45 * sd, 1]); }
+  inst(new THREE.CylinderGeometry(0.02, 0.025, 0.5, 6), mats.dark, lamps, 0.25, null); inst(new THREE.SphereGeometry(0.06, 10, 8), GLOW(2), lamps, 0.52, null, false);
+  // 走在步道上的人
+  const people = []; const PC = [0xe07a6a, 0x5fa8c8, 0xf0c05a, 0x3f434a, 0x7fb06f, 0xffffff];
+  Object.values(SPOTS).forEach(([x, z], j) => { for (let n = 0; n < 2; n++) { const p = new THREE.Group(); mesh(new THREE.CapsuleGeometry(0.06, 0.12, 4, 8), M(PC[(j * 2 + n) % 6]), 0, 0.14, 0, p); mesh(new THREE.SphereGeometry(0.05, 10, 8), M(0xe9c9a8), 0, 0.3, 0, p); p.userData = { x, z, ph: rnd(), sp: 0.04 + rnd() * 0.04, sd: n ? 0.12 : -0.12 }; world.add(p); people.push(p); } });
+  // 小船
+  const boats = []; [[13.5, 2, 0.4], [-4, 14, 2.1], [9, -12, 4]].forEach(([x, z, r], i) => { const b = new THREE.Group(); b.position.set(x, -0.95, z); b.rotation.y = r; b.userData = { x, z, i }; world.add(b);
+    mesh(new THREE.BoxGeometry(1.0, 0.18, 0.34), mats.build, 0, 0.09, 0, b); mesh(new THREE.BoxGeometry(1.02, 0.05, 0.36), M([0xe07a6a, 0x5fa8c8, 0xf0c05a][i]), 0, 0.02, 0, b);
+    mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 6), mats.dark, 0.05, 0.6, 0, b); const sl = new THREE.Shape(); sl.moveTo(0, 0); sl.lineTo(0.42, 0); sl.lineTo(0, 0.75); sl.closePath();
+    const sail = mesh(new THREE.ShapeGeometry(sl), M(0xffffff, { side: THREE.DoubleSide }), 0.08, 0.22, 0, b); boats.push(b); });
+  // 燈塔
+  const lh = new THREE.Group(); lh.position.set(7.4, 0, 5.9); world.add(lh);
+  for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(0.3 - i * 0.03, 0.33 - i * 0.03, 0.45, 20), i % 2 ? M(0xd9604f) : mats.build, 0, 0.225 + i * 0.45, 0, lh);
+  mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 16), GLOW(2.5), 0, 1.93, 0, lh); mesh(new THREE.ConeGeometry(0.26, 0.28, 16), M(0xd9604f), 0, 2.2, 0, lh);
 
   // ---------- 雲（白天才有） ----------
   const clouds = [];
@@ -174,6 +220,11 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
     zones.music && zones.music.body.traverse((o) => { if (o.userData.wave) o.scale.setScalar(1 + 0.05 * Math.sin(time * 3 - o.userData.wave * 4)); });
     zones.brands && zones.brands.body.traverse((o) => { if (o.userData.ship) { o.rotation.z = Math.sin(time * 0.9) * 0.025; o.position.y = -0.88 + Math.sin(time * 1.1) * 0.03; } });
     clouds.forEach((c) => { c.position.x = c.userData.x + Math.sin(time * 0.05 + c.userData.i) * 2; });
+    people.forEach((p) => { const u = p.userData, d = Math.hypot(u.x, u.z), t = 2.2 + (d - 4.6) * (0.5 + 0.5 * Math.sin(time * u.sp * 6 + u.ph * 6.28)); p.position.set(u.x / d * t + u.z / d * u.sd, 0.02 + Math.abs(Math.sin(time * 8 + u.ph * 9)) * 0.02, u.z / d * t - u.x / d * u.sd); });
+    boats.forEach((b) => { const u = b.userData; b.position.y = -0.95 + Math.sin(time * 1.2 + u.i) * 0.04; b.rotation.z = Math.sin(time * 0.9 + u.i) * 0.06; b.position.x = u.x + Math.sin(time * 0.05 + u.i * 2) * 1.2; });
+    spray.scale.setScalar(1 + 0.12 * Math.sin(time * 4)); foam.material.opacity = 0.45 + 0.15 * Math.sin(time * 0.8);
+    zones.gvs && zones.gvs.body.traverse((o) => { if (o.userData.flag != null) o.rotation.y = Math.sin(time * 2.2 + o.userData.flag * 3) * 0.25; });
+    zones.labs && zones.labs.body.traverse((o) => { if (o.userData.dish) o.rotation.y = time * 0.3; });
     renderer.render(scene, cam);
     api.onFrame && api.onFrame(labels());
     if (running && fixedT == null) requestAnimationFrame(frame);
