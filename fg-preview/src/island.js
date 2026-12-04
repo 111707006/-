@@ -30,7 +30,7 @@ function barsTex() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset = 0, onHover = () => {}, onPick = () => {} }) {
+export function startIsland({ canvas, items, mood = 'day', fixedT = null, still = false, offset = 0, onHover = () => {}, onPick = () => {} }) {
   const P = MOODS[mood] || MOODS.day;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: fixedT != null });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -179,9 +179,13 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   // 步道路燈
   const lamps = []; for (const [x, z] of Object.values(SPOTS)) { const d = Math.hypot(x, z), ux = x / d, uz = z / d; for (let t = 2.4; t < d - 2.6; t += 1.25) for (const sd of [-1, 1]) lamps.push([ux * t + uz * 0.45 * sd, uz * t - ux * 0.45 * sd, 1]); }
   inst(new THREE.CylinderGeometry(0.02, 0.025, 0.5, 6), mats.dark, lamps, 0.25, null); inst(new THREE.SphereGeometry(0.06, 10, 8), GLOW(2), lamps, 0.52, null, false);
-  // 走在步道上的人
-  const people = []; const PC = [0x5a5f68, 0x8a7a68, 0xd8d2c8, 0x3f434a, 0x6f7f8c, 0xb9a48a];
-  Object.values(SPOTS).forEach(([x, z], j) => { for (let n = 0; n < 2; n++) { const p = new THREE.Group(); mesh(new THREE.CapsuleGeometry(0.045, 0.13, 4, 8), M(PC[(j * 2 + n) % 6]), 0, 0.14, 0, p); mesh(new THREE.SphereGeometry(0.04, 10, 8), M(0xd9bfa3), 0, 0.27, 0, p); p.userData = { x, z, ph: rnd(), sp: 0.04 + rnd() * 0.04, sd: n ? 0.12 : -0.12 }; world.add(p); people.push(p); } });
+  // 島上逛街的人：有的走步道、有的繞著噴水池、有的在建築前停下來看（裝置跑不動時就站著不動）
+  const people = []; const PC = [0x5a5f68, 0x8a7a68, 0xd8d2c8, 0x3f434a, 0x6f7f8c, 0xb9a48a, 0xe9e4da, 0x7a6a5c];
+  const person = (c, u) => { const p = new THREE.Group(); mesh(new THREE.CapsuleGeometry(0.05, 0.15, 4, 8), M(PC[c % PC.length]), 0, 0.16, 0, p); mesh(new THREE.SphereGeometry(0.045, 10, 8), M(0xd9bfa3), 0, 0.31, 0, p); p.userData = u; p.scale.setScalar(1.3); world.add(p); people.push(p); return p; };
+  let pc = 0;
+  Object.values(SPOTS).forEach(([x, z]) => { for (let n = 0; n < 3; n++) person(pc++, { kind: 'path', x, z, ph: rnd(), sp: 0.035 + rnd() * 0.035, sd: (n - 1) * 0.13 }); });
+  for (let n = 0; n < 8; n++) person(pc++, { kind: 'ring', r: 1.25 + rnd() * 0.55, ph: rnd(), sp: (rnd() < 0.5 ? -1 : 1) * (0.12 + rnd() * 0.1) });
+  Object.values(SPOTS).forEach(([x, z]) => { const d = Math.hypot(x, z); for (let n = 0; n < 2; n++) { const a = rnd() * 6.28, r = 2.0 + rnd() * 0.3; person(pc++, { kind: 'stand', x: x + Math.cos(a) * r - (x / d) * 0.2, z: z + Math.sin(a) * r - (z / d) * 0.2, ph: rnd() }); } });
   // 小船
   const boats = []; [[13.5, 2, 0.4], [-4, 14, 2.1], [9, -12, 4]].forEach(([x, z, r], i) => { const b = new THREE.Group(); b.position.set(x, -0.95, z); b.rotation.y = r; b.userData = { x, z, i }; world.add(b);
     mesh(new THREE.BoxGeometry(1.0, 0.18, 0.34), mats.build, 0, 0.09, 0, b); mesh(new THREE.BoxGeometry(1.02, 0.05, 0.36), M([0xa8726a, 0x6f8a9a, 0xc9b48a][i]), 0, 0.02, 0, b);
@@ -228,7 +232,12 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
     zones.music && zones.music.body.traverse((o) => { if (o.userData.wave) o.scale.setScalar(1 + 0.05 * Math.sin(time * 3 - o.userData.wave * 4)); });
     zones.brands && zones.brands.body.traverse((o) => { if (o.userData.ship) { o.rotation.z = Math.sin(time * 0.9) * 0.025; o.position.y = -0.88 + Math.sin(time * 1.1) * 0.03; } });
     clouds.forEach((c) => { c.position.x = c.userData.x + Math.sin(time * 0.05 + c.userData.i) * 2; });
-    people.forEach((p) => { const u = p.userData, d = Math.hypot(u.x, u.z), t = 2.2 + (d - 4.6) * (0.5 + 0.5 * Math.sin(time * u.sp * 6 + u.ph * 6.28)); p.position.set(u.x / d * t + u.z / d * u.sd, 0.01, u.z / d * t - u.x / d * u.sd); });
+    const pt = still ? 0 : time;
+    people.forEach((p) => { const u = p.userData, px0 = p.position.x, pz0 = p.position.z;
+      if (u.kind === 'path') { const d = Math.hypot(u.x, u.z), t = 2.2 + (d - 4.6) * (0.5 + 0.5 * Math.sin(pt * u.sp * 6 + u.ph * 6.28)); p.position.set(u.x / d * t + u.z / d * u.sd, 0.01, u.z / d * t - u.x / d * u.sd); }
+      else if (u.kind === 'ring') { const a = u.ph * 6.28 + pt * u.sp; p.position.set(Math.cos(a) * u.r, 0.01, Math.sin(a) * u.r); }
+      else { p.position.set(u.x, 0.01, u.z); p.rotation.y = u.ph * 6.28 + (still ? 0 : Math.sin(time * 0.3 + u.ph * 9) * 0.6); return; }
+      const dx = p.position.x - px0, dz = p.position.z - pz0; if (!still && dx * dx + dz * dz > 1e-8) p.rotation.y = Math.atan2(dx, dz); });
     boats.forEach((b) => { const u = b.userData; b.position.y = -0.95 + Math.sin(time * 1.2 + u.i) * 0.04; b.rotation.z = Math.sin(time * 0.9 + u.i) * 0.06; b.position.x = u.x + Math.sin(time * 0.05 + u.i * 2) * 1.2; });
     spray.scale.setScalar(1 + 0.12 * Math.sin(time * 4)); foam.material.opacity = 0.45 + 0.15 * Math.sin(time * 0.8);
     zones.gvs && zones.gvs.body.traverse((o) => { if (o.userData.flag != null) o.rotation.y = Math.sin(time * 2.2 + o.userData.flag * 3) * 0.25; });

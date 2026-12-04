@@ -18,7 +18,7 @@ body.dusk{--bg:#17181d;--sky:#262832;--ink:#f4efe8;--dim:#bcb1a4;--line:rgba(244
 .copy{position:absolute;z-index:2;left:clamp(18px,4vw,64px);top:clamp(110px,17vh,170px);max-width:440px;pointer-events:none}
 .copy .k{font-size:11px;letter-spacing:.42em;color:var(--acc)}
 .copy h1{font:500 clamp(38px,4.4vw,64px)/1.28 "Noto Serif TC",serif;margin:20px 0 22px;letter-spacing:.04em}
-.copy p{font-size:clamp(15px,1.2vw,17px);line-height:1.85;color:var(--dim)}
+.copy p strong{display:block;margin-bottom:12px;font:500 clamp(17px,1.5vw,21px)/1.6 "Noto Serif TC",serif;color:var(--ink);letter-spacing:.04em}.copy p{font-size:clamp(15px,1.2vw,17px);line-height:1.85;color:var(--dim)}
 .copy .hint{display:inline-flex;align-items:center;gap:10px;margin-top:24px;font-size:13px;letter-spacing:.08em;color:var(--dim)}.copy .hint i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:ping 2s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 #pins{position:absolute;inset:0;z-index:3;pointer-events:none}
@@ -47,7 +47,7 @@ body.dusk{--bg:#17181d;--sky:#262832;--ink:#f4efe8;--dim:#bcb1a4;--line:rgba(244
 .contact{margin:90px clamp(18px,4vw,64px) 0;padding:56px;border-radius:8px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:30px}.contact h2{font:500 clamp(26px,2.6vw,38px)/1.35 "Noto Serif TC",serif}.contact p{margin-top:10px;opacity:.7}
 .contact a{padding:16px 30px;border-radius:99px;background:var(--bg);color:var(--ink);white-space:nowrap}
 footer{padding:50px clamp(18px,4vw,64px);font-size:13px;color:var(--dim)}
-@media (max-width:900px){.nav nav{display:none}.copy{top:96px;right:18px}.copy p{display:none}.bar{grid-template-columns:repeat(3,1fr);gap:8px;bottom:16px}.chip{padding:10px 12px}.chip span{display:none}.chip b{font-size:14px;white-space:nowrap}.copy .hint{display:none}
+@media (max-width:900px){.nav nav{display:none}.copy{top:96px;right:18px}.copy p{font-size:0}.copy p strong{font-size:15px;margin:0}.bar{grid-template-columns:repeat(3,1fr);gap:8px;bottom:16px}.chip{padding:10px 12px}.chip span{display:none}.chip b{font-size:14px;white-space:nowrap}.copy .hint{display:none}
   .pin small{display:none}.pin b{font-size:12px}.pin .tag{padding:5px 9px}.bento{grid-template-columns:1fr 1fr}.tile{height:220px}.facts{grid-template-columns:1fr 1fr}.contact{flex-direction:column;align-items:flex-start;padding:34px}}
 @media (max-width:560px){.bento{grid-template-columns:1fr}.nav .mood{display:none}}
 </style>
@@ -60,14 +60,14 @@ footer{padding:50px clamp(18px,4vw,64px);font-size:13px;color:var(--dim)}
 <section class="hero" id="hero">
   <canvas id="gl"></canvas>
   <div class="copy"><div class="k">FG — CREATIVE TECHNOLOGY</div><h1>創意與科技，<br>為品牌打開<br>更多可能。</h1>
-    <p>FG 是一家創意科技公司。我們結合跨國專業人才與 AI，提供影像製作、音樂製作、廣告投放、數位行銷、AI 導入與數位開發等服務，也經營自有品牌。</p>
+    <p><strong>用心認識你的品牌，再說好你的故事。</strong>FG 是一家創意科技公司，提供影像製作、音樂製作、廣告投放、數位行銷與數位開發等服務，也經營自有品牌。</p>
     <span class="hint"><i></i>點選島上的建築，進入各項服務</span></div>
   <div id="pins"></div>
   <div class="bar" id="bar"></div>
 </section>
 <section class="sec" id="services"><div class="k">SERVICES</div><h2>我們的事業與服務</h2><div class="bento" id="bento"></div></section>
-<section class="sec" id="about"><div class="k">ABOUT FG</div><h2>以人才為核心，以 AI 為助力。</h2>
-  <div class="facts"><div><b>6 大服務</b><span>從內容到成長一次到位</span></div><div><b>人才 × AI</b><span>品質由人把關，速度靠 AI</span></div><div><b>跨國團隊</b><span>台灣與海外專業人才</span></div><div><b>先試做一支</b><span>確認風格再談長期合作</span></div></div></section>
+<section class="sec" id="about"><div class="k">ABOUT FG</div><h2>每一個品牌，都值得被好好認識。</h2>
+  <div class="facts"><div><b>6 大服務</b><span>從內容到成長一次到位</span></div><div><b>專人把關</b><span>每個案子都有專屬窗口</span></div><div><b>跨國團隊</b><span>台灣與海外專業人才</span></div><div><b>先試做一支</b><span>確認風格再談長期合作</span></div></div></section>
 <section class="contact" id="contact"><div><h2>想從哪一項開始？</h2><p>告訴我們你的品牌與需求，我們幫你規劃。</p></div><a href="https://lin.ee/PQFuj7c" target="_blank" rel="noopener">LINE 免費諮詢 →</a></section>
 <footer>© 2026 FG · FOR GOD</footer>
 <div class="fade"></div>
@@ -97,8 +97,10 @@ chips.forEach((c) => { c.addEventListener('mouseenter', () => island && island.h
   c.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(c.dataset.id); }); });
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 const fixedT = qs.has('t') ? +qs.get('t') : null;
+// 跑不動的裝置（記憶體或處理器較少、省流量、減少動態）：島上的人站著不動
+const lite = qs.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
 import('./island.min.js').then(({ startIsland }) => {
-  island = startIsland({ canvas: $('#gl'), items: ITEMS, mood, fixedT, offset: 0.19, onHover: show, onPick: go });
+  island = startIsland({ canvas: $('#gl'), items: ITEMS, mood, fixedT, still: !!lite, offset: 0.19, onHover: show, onPick: go });
   island.onFrame = (pos) => { for (const [id, [x, y]] of Object.entries(pos)) pins[id].style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; };
   if (qs.get('hover')) island.hover(qs.get('hover'));
   window.__island = island; requestAnimationFrame(() => requestAnimationFrame(() => { window.__ready = true; }));
