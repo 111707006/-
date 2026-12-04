@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FG — Creative Technology Company｜Creativity. Engineered.</title>
+<meta name="description" content="FG 是以人才與 AI 協作為核心的創意科技公司，旗下事業包含 GVS 影像製作、FG LABS、FG DIGITAL、FG GROWTH、FG BRANDS 與 FG MUSIC。">
+<meta name="robots" content="noindex, nofollow"><!-- 預覽版：不給搜尋引擎收錄；正式上線時拿掉 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="FG — Creative Technology Company">
+<meta property="og:description" content="Creativity. Engineered. Human talent. Artificial intelligence. Infinite possibilities.">
+<meta property="og:image" content="https://forgodstudio.com/fg-preview/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08090B">
+<link rel="icon" href="../assets/fg.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fg.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="nav" id="nav">
+  <a class="logo" href="./" aria-label="FG"><img src="../assets/fg.png" alt="FG" width="68" height="44"><span>CREATIVE TECHNOLOGY</span></a>
+  <ul id="navlinks"><li><a href="#company" data-t="nav.company"></a></li><li><a href="#ecosystem" data-t="nav.ecosystem"></a></li><li><a href="#work" data-t="nav.work"></a></li><li><a href="#contact" data-t="nav.contact"></a></li></ul>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><span>/</span><button data-l="zh">中文</button></div>
+  <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main>
+  <section class="hero">
+    <img class="still" src="assets/core.png" alt="" aria-hidden="true">
+    <div class="k">FG — Creative Technology Company</div>
+    <h1><span>Creativity.</span><span>Engineered.</span></h1>
+    <p class="sub">Human talent. Artificial intelligence. Infinite possibilities.</p>
+    <p class="zh" data-t="heroZh"></p>
+    <div class="cta"><a class="pill pri" href="#ecosystem"><span data-t="explore"></span> <i>→</i></a><a class="pill" href="#contact"><span data-t="workWith"></span> <i>→</i></a></div>
+    <div class="cue">SCROLL</div>
+  </section>
+
+  <section class="stage" id="ecosystem">
+    <div class="pin">
+      <div class="eco-head"><h2 class="h2">One core.<br><span>Many possibilities.</span></h2><p data-t="ecoLead"></p></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="sec line two" id="company">
+    <div><div class="k rv" data-t="philKicker"></div><h2 class="h2 rv" style="--i:1;margin:18px 0 22px">Talent at the core.<br><span>AI as the force multiplier.</span></h2><p class="lead rv" style="--i:2" data-t="philLead"></p></div>
+    <div class="pillars rv" style="--i:2" id="pillars"></div>
+  </section>
+
+  <section class="sec line">
+    <div class="k rv" data-t="buildKicker"></div><h2 class="h2 rv" style="--i:1;margin-top:18px" data-t="buildTitle"></h2>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section class="sec line" id="work">
+    <div class="k rv" data-t="workKicker"></div><h2 class="h2 rv" style="--i:1;margin:18px 0 14px" data-t="workTitle"></h2><p class="lead rv" style="--i:2" data-t="workNote"></p>
+    <div class="works" id="works"></div>
+  </section>
+
+  <section class="sec line">
+    <div class="k rv">FUTURE VENTURES</div><h2 class="h2 rv" style="--i:1;margin:18px 0 14px" data-t="futureTitle"></h2><p class="lead rv" style="--i:2" data-t="futureNote"></p>
+    <div class="ventures" id="ventures"></div>
+  </section>
+
+  <section class="sec line two" id="contact">
+    <div><div class="k rv" data-t="contactKicker"></div><h2 class="h2 rv" style="--i:1;margin:18px 0 18px" data-t="contactTitle"></h2><p class="lead rv" style="--i:2" data-t="contactLead"></p></div>
+    <form class="contact rv" style="--i:2" id="form">
+      <label><span data-t="f.name"></span><input name="name" autocomplete="name" required></label>
+      <label><span data-t="f.email"></span><input name="email" type="email" autocomplete="email" required></label>
+      <label><span data-t="f.company"></span><input name="company" autocomplete="organization"></label>
+      <label><span data-t="f.biz"></span><select name="biz" id="bizSel"></select></label>
+      <label class="full"><span data-t="f.msg"></span><textarea name="msg" required></textarea></label>
+      <div class="row"><button class="pill pri" type="submit"><span data-t="f.send"></span> <i>→</i></button><a class="pill" id="lineBtn" target="_blank" rel="noopener"><span data-t="f.line"></span> <i>→</i></a></div>
+    </form>
+  </section>
+</main>
+<footer>
+  <div class="fgrid">
+    <div><img src="../assets/fg.png" alt="FG" width="68" height="44"><p data-t="footer"></p></div>
+    <div><h4>ECOSYSTEM</h4><ul id="fbiz"></ul></div>
+    <div><h4>CONTACT</h4><ul id="fcontact"></ul></div>
+  </div>
+  <p class="copy">© 2026 FG · FOR GOD · 富居影像音樂工作室</p>
+</footer>
+<div class="lb" id="lb" hidden><button aria-label="Close">×</button><video controls playsinline></video></div>
+<script type="module" src="home.js"></script>
+</body>
+</html>

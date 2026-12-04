@@ -194,7 +194,10 @@ body.pick { cursor: pointer; }
 #stage { -webkit-tap-highlight-color: transparent; position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--bg); opacity: 0; transition: opacity 1.2s; }
 body.ready #stage { opacity: 1; }
 /* 靜態版本：背景圖放在 body::before，畫布整個拿掉（場景跑到一半才換過來時，畫布上還留著最後一格） */
-#track { width: 1px; pointer-events: none; }
+#track { position: relative; width: 1px; pointer-events: none; }
+/* 手機的 3D 版：一站一站地滑（吸附點由 main.js 放在每一站的位置） */
+#track .snap { position: absolute; left: 0; width: 1px; height: 1px; }
+@media (max-width: 760px) { html:has(body:not(.flat)) { scroll-snap-type: y mandatory; } #track .snap { scroll-snap-align: start; scroll-snap-stop: always; } }
 .shade { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(110% 85% at 0% 100%, rgba(4,5,8,.94), rgba(4,5,8,.6) 42%, transparent 74%), linear-gradient(180deg, rgba(5,7,11,.5), transparent 20%, transparent 55%, rgba(5,7,11,.7)); }
 
 header { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 26px clamp(20px, 4vw, 56px); }

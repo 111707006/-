@@ -233,7 +233,9 @@ if (qs.has('view')) { // 除錯：?t=3&view=plans（直式可加 &sel=0）直接
 }
 const vh = () => innerHeight;
 const SEG = 1.25; // 每一站的捲動長度（倍螢幕高）
-const setHeight = () => { $('#track').style.height = `${(STOPS * SEG + 1) * 100}vh`; };
+// 每一站一個吸附點（手機上一段一段地滑，見 index.html 的 .snap）；位置用 innerHeight 算，跟 scrollT() 一致
+const snaps = [...Array(STOPS + 1)].map(() => { const d = document.createElement('div'); d.className = 'snap'; $('#track').append(d); return d; });
+const setHeight = () => { $('#track').style.height = `${(STOPS * SEG + 1) * 100}vh`; snaps.forEach((d, s) => { d.style.top = `${s * SEG * innerHeight}px`; }); };
 setHeight();
 const scrollT = () => Math.min(Math.max(scrollY / (SEG * vh()), 0), STOPS);
 const goto = (s) => (FLAT ? flatGo(s) : scrollTo({ top: s * SEG * vh() + 1, behavior: 'smooth' }));
