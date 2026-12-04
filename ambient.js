@@ -91,8 +91,6 @@ if (btn) {
   const playing = () => ctx && ctx.state === 'running';
   // 開關顯示開著、但瀏覽器還沒讓它出聲的時候，按開關＝讓它出聲，而不是關掉
   btn.addEventListener('click', (e) => { e.stopPropagation(); if (on && !playing()) { start(); fade(3); } else set(!on); });
-  // 按 ENTER 進場：一律開音樂（之前關掉過的也一樣），這一下點擊就是瀏覽器要的「使用者操作」
-  addEventListener('fg-enter', () => set(true));
 
   // 預設開啟（除非訪客之前自己關掉）：開關先顯示成開著，等第一次點畫面或按鍵才真的出聲
   let saved = null; try { saved = localStorage.getItem('music'); } catch {}
