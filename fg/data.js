@@ -7,7 +7,7 @@ export const BUSINESSES = [
     en: 'Global Video Service', tagline: 'BEYOND THE FRAME.',
     description: { zh: '影像製作、企業影音、短影音、2D／3D 動畫、品牌視覺與長期影音服務。', en: 'Video production, corporate film, short-form, 2D/3D animation, brand visuals and long-term video service.' },
     coverImage: '../assets/flat/hero-1600.jpg', coverVideo: null,
-    route: '../' }, // 預覽期間連到現在的 GVS 網站；正式上線後改成 /gvs
+    route: 'gvs/' }, // GVS 網站在 /gvs/
   { id: 'labs', slug: 'labs', name: 'FG LABS', displayOrder: 2, featured: false, status: 'dev',
     en: 'AI & Innovation',
     description: { zh: 'AI 應用、AI 自動化、創意科技研發與人機協作。', en: 'Applied AI, automation, creative technology R&D and human–AI collaboration.' },

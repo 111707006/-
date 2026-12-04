@@ -1,8 +1,20 @@
-# FG STUDIO
+# FG
+
+> FG（FOR GOD）是一家創意科技公司：用心認識你的品牌，再說好你的故事。以人才為核心、以 AI 為助力，提供影像製作、音樂製作、廣告投放、數位行銷與數位開發等服務，也經營自有品牌。
+
+- FG 官網：https://forgodstudio.com/（English: https://forgodstudio.com/?lang=en）
+- GVS 全球影像服務（影片製作）：https://forgodstudio.com/gvs/
+- FG MUSIC 音樂製作：https://forgodstudio.com/music/
+- FG GROWTH 行銷成長（廣告投放）：https://forgodstudio.com/growth/
+- FG LABS AI 實驗室：https://forgodstudio.com/labs/
+- FG DIGITAL 數位開發：https://forgodstudio.com/digital/
+- FG BRANDS 自有品牌：https://forgodstudio.com/brands/
+
+# FG STUDIO — GVS
 
 > FG STUDIO（FOR GOD）提供 GVS（Global Video Service）：為品牌、企業與學校做的長期影像製作服務。先了解產業與受眾，對齊品牌方向，再依溝通情境製作影片。Slogan：Beyond the frame.
 
-- 網站：https://forgodstudio.com/（English: https://forgodstudio.com/?lang=en）
+- 網站：https://forgodstudio.com/gvs/（English: https://forgodstudio.com/gvs/?lang=en）
 - 聯絡：forgod20232023@gmail.com
 
 ## 服務：各式影片需求
