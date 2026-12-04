@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>FG — 創意科技公司（小島預覽）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
+body{--bg:#e9ebea;--sky:#d3dcde;--ink:#121418;--dim:#4f545b;--line:rgba(18,20,24,.14);--acc:#9c7f55;--card:rgba(255,255,255,.78);--chip:rgba(255,255,255,.72);--chipOn:#15171a;--chipOnInk:#fff;
+  background:var(--bg);color:var(--ink);font-family:Jost,"Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased}
+body.dusk{--bg:#17181d;--sky:#262832;--ink:#f4efe8;--dim:#bcb1a4;--line:rgba(244,239,232,.14);--acc:#e8b27a;--card:rgba(28,29,36,.8);--chip:rgba(26,27,34,.62);--chipOn:#f4efe8;--chipOnInk:#1a120b}
+.nav{position:fixed;z-index:10;top:0;left:0;right:0;display:flex;align-items:center;gap:34px;padding:22px clamp(18px,4vw,56px);font-size:14px}
+.nav .lg{display:flex;align-items:center;gap:10px;font:600 24px Jost;letter-spacing:.04em}.nav .lg small{font:500 10px Jost;letter-spacing:.3em;color:var(--dim)}
+.nav nav{display:flex;gap:28px;margin-left:auto}.nav .mood{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;font-size:12px}.nav .mood a{padding:7px 12px;color:var(--dim)}.nav .mood a.on{background:var(--ink);color:var(--bg)}
+.nav .cta{padding:10px 20px;background:var(--ink);color:var(--bg);border-radius:99px}
+.hero{position:relative;height:100vh;min-height:640px;background:var(--sky);overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}.hero:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 62% 50%,transparent 55%,rgba(0,0,0,.16) 100%),linear-gradient(90deg,color-mix(in srgb,var(--sky) 70%,transparent) 0%,transparent 42%)}
+.copy{position:absolute;z-index:2;left:clamp(18px,4vw,64px);top:clamp(110px,17vh,170px);max-width:440px;pointer-events:none}
+.copy .k{font-size:11px;letter-spacing:.42em;color:var(--acc)}
+.copy h1{font:500 clamp(38px,4.4vw,64px)/1.28 "Noto Serif TC",serif;margin:20px 0 22px;letter-spacing:.04em}
+.copy p strong{display:block;margin-bottom:12px;font:500 clamp(17px,1.5vw,21px)/1.6 "Noto Serif TC",serif;color:var(--ink);letter-spacing:.04em}.copy p{font-size:clamp(15px,1.2vw,17px);line-height:1.85;color:var(--dim)}
+.copy .hint{display:inline-flex;align-items:center;gap:10px;margin-top:24px;font-size:13px;letter-spacing:.08em;color:var(--dim)}.copy .hint i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+#pins{position:absolute;inset:0;z-index:3;pointer-events:none}
+.pin{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;transition:opacity .3s}
+.pin .tag{display:flex;align-items:baseline;gap:7px;padding:6px 11px;border-radius:4px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.08);transition:transform .25s,background .25s,color .25s}
+.pin .dot{width:6px;height:6px;border-radius:1px;background:var(--c);align-self:center}.pin b{font:500 13px "Noto Sans TC";letter-spacing:.04em}.pin small{font-size:10px;letter-spacing:.14em;color:var(--dim)}
+.pin.on{z-index:2}.pin .stem{width:1px;height:16px;background:var(--ink);opacity:.35}
+.pin .more{max-width:0;max-height:0;overflow:hidden;opacity:0;transition:opacity .25s}
+.pin.on .tag{transform:scale(1.08);background:var(--chipOn);color:var(--chipOnInk)}.pin.on small{color:inherit;opacity:.7}
+.pin.on .more{max-width:260px;max-height:120px;opacity:1;margin-bottom:8px;padding:12px 14px;border-radius:12px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--ink);white-space:normal;width:240px}
+.pin .more em{display:block;margin-top:6px;font-style:normal;color:var(--acc);font-size:12px;letter-spacing:.06em}
+.dim .pin:not(.on){opacity:.45}
+.bar{position:absolute;z-index:4;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);bottom:28px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.chip{display:block;padding:14px 16px 16px;border-radius:6px;background:var(--chip);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);transition:background .25s,color .25s,transform .25s}
+.chip{border-top:2px solid var(--c)}.chip small{font-size:10px;letter-spacing:.18em;color:var(--dim)}.chip b{display:block;font:500 16px "Noto Sans TC";letter-spacing:.04em;margin:5px 0 3px}.chip span{font-size:12px;color:var(--dim);line-height:1.55}
+.chip.on{background:var(--chipOn);color:var(--chipOnInk);transform:translateY(-4px)}.chip.on small,.chip.on span{color:inherit;opacity:.75}
+.fade{position:fixed;inset:0;z-index:50;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s}body.leaving .fade{opacity:1}
+/* 下方：服務方塊 */
+.sec{padding:110px clamp(18px,4vw,64px) 0}.sec .k{font-size:12px;letter-spacing:.32em;color:var(--acc)}.sec h2{font:500 clamp(28px,3vw,42px)/1.35 "Noto Serif TC",serif;letter-spacing:.03em;margin:14px 0 36px}
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tile{position:relative;height:300px;border-radius:8px;overflow:hidden;background:#111 center/cover}.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.75))}
+.tile .m{position:absolute;z-index:1;left:22px;right:22px;bottom:20px;color:#fff}.tile small{font-size:11px;letter-spacing:.2em;opacity:.8}.tile b{display:block;font:500 24px "Noto Sans TC";letter-spacing:.05em;margin:6px 0 4px}.tile p{font-size:13px;opacity:.85;line-height:1.6}
+.tile .st{position:absolute;z-index:1;top:16px;left:16px;font-size:12px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.92);color:#111}.tile .ar{position:absolute;z-index:1;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;display:grid;place-items:center}
+.tile{transition:transform .35s}.tile:hover{transform:translateY(-4px)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;padding:56px 0;border-bottom:1px solid var(--line)}.facts b{font:500 28px "Noto Serif TC",serif}.facts span{display:block;font-size:14px;color:var(--dim);margin-top:6px}
+.contact{margin:90px clamp(18px,4vw,64px) 0;padding:56px;border-radius:8px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:30px}.contact h2{font:500 clamp(26px,2.6vw,38px)/1.35 "Noto Serif TC",serif}.contact p{margin-top:10px;opacity:.7}
+.contact a{padding:16px 30px;border-radius:99px;background:var(--bg);color:var(--ink);white-space:nowrap}
+footer{padding:50px clamp(18px,4vw,64px);font-size:13px;color:var(--dim)}
+@media (max-width:900px){.nav nav{display:none}.copy{top:96px;right:18px}.copy p{font-size:0}.copy p strong{font-size:15px;margin:0}.bar{grid-template-columns:repeat(3,1fr);gap:8px;bottom:16px}.chip{padding:10px 12px}.chip span{display:none}.chip b{font-size:14px;white-space:nowrap}.copy .hint{display:none}
+  .pin small{display:none}.pin b{font-size:12px}.pin .tag{padding:5px 9px}.bento{grid-template-columns:1fr 1fr}.tile{height:220px}.facts{grid-template-columns:1fr 1fr}.contact{flex-direction:column;align-items:flex-start;padding:34px}}
+@media (max-width:560px){.bento{grid-template-columns:1fr}.nav .mood{display:none}}
+</style>
+</head>
+<body>
+<header class="nav"><a class="lg" href="./">FG <small>CREATIVE TECHNOLOGY</small></a>
+  <nav><a href="#services">服務項目</a><a href="#about">關於 FG</a><a href="#contact">聯絡我們</a></nav>
+  <span class="mood"><a href="?mood=day" data-m="day">白天</a><a href="?mood=dusk" data-m="dusk">黃昏</a></span>
+  <a class="cta" href="#contact">免費諮詢</a></header>
+<section class="hero" id="hero">
+  <canvas id="gl"></canvas>
+  <div class="copy"><div class="k">FG — CREATIVE TECHNOLOGY</div><h1>創意與科技，<br>為品牌打開<br>更多可能。</h1>
+    <p><strong>用心認識你的品牌，再說好你的故事。</strong>FG 是一家創意科技公司，提供影像製作、音樂製作、廣告投放、數位行銷與數位開發等服務，也經營自有品牌。</p>
+    <span class="hint"><i></i>點選島上的建築，進入各項服務</span></div>
+  <div id="pins"></div>
+  <div class="bar" id="bar"></div>
+</section>
+<section class="sec" id="services"><div class="k">SERVICES</div><h2>我們的事業與服務</h2><div class="bento" id="bento"></div></section>
+<section class="sec" id="about"><div class="k">ABOUT FG</div><h2>以人才為核心，以 AI 為助力。</h2>
+  <div class="facts"><div><b>6 大服務</b><span>從內容到成長一次到位</span></div><div><b>人才 × AI</b><span>品質由人把關，速度靠 AI</span></div><div><b>跨國團隊</b><span>台灣與海外專業人才</span></div><div><b>先試做一支</b><span>確認風格再談長期合作</span></div></div></section>
+<section class="contact" id="contact"><div><h2>想從哪一項開始？</h2><p>告訴我們你的品牌與需求，我們幫你規劃。</p></div><a href="https://lin.ee/PQFuj7c" target="_blank" rel="noopener">LINE 免費諮詢 →</a></section>
+<footer>© 2026 FG · FOR GOD</footer>
+<div class="fade"></div>
+<script type="module">
+const ITEMS = [
+  { id: 'gvs', c: '#b8946a', zh: '全球影像服務', en: 'GVS', sub: 'Global Video Service', desc: '影片製作・短影音・2D／3D 動畫', long: '品牌影片、企業影音、社群短影音與動畫，一站完成。', st: '營運中', img: '../../assets/flat/hero-1600.jpg', route: '../../' },
+  { id: 'music', c: '#b97a6d', zh: '音樂製作', en: 'FG MUSIC', sub: 'Music & Sound', desc: '品牌配樂・編曲・聲音設計', long: '為品牌、廣告與影片打造專屬音樂與聲音。', st: '即將推出', img: '../assets/covers/music.jpg', route: '../music/' },
+  { id: 'growth', c: '#6f9583', zh: '行銷成長', en: 'FG GROWTH', sub: 'Marketing & Growth', desc: '廣告投放・品牌策略・成效預估', long: '依產業數據規劃廣告投放，提供成效預估。', st: '營運中', img: '../assets/covers/growth.jpg', route: '../growth/' },
+  { id: 'labs', c: '#8789b5', zh: 'AI 實驗室', en: 'FG LABS', sub: 'AI & Innovation', desc: '企業 AI 導入・流程自動化', long: '把 AI 導入你的工作流程，讓團隊更快更穩。', st: '開發中', img: '../assets/covers/labs.jpg', route: '../labs/' },
+  { id: 'digital', c: '#6f93ae', zh: '數位開發', en: 'FG DIGITAL', sub: 'Digital Products', desc: '網站・企業系統・QR 點餐', long: '品牌網站、企業內部系統與點餐等商業工具。', st: '開發中', img: '../assets/covers/digital.jpg', route: '../digital/' },
+  { id: 'brands', c: '#b9875e', zh: '自有品牌', en: 'FG BRANDS', sub: 'Commerce & Brands', desc: '跨國電商・創意商品', long: 'FG 自己經營的消費品牌與跨國電商。', st: '開發中', img: '../assets/covers/brands.jpg', route: '../brands/' },
+];
+const qs = new URLSearchParams(location.search), mood = qs.get('mood') === 'dusk' ? 'dusk' : 'day';
+document.body.classList.toggle('dusk', mood === 'dusk');
+document.querySelectorAll('.mood a').forEach((a) => a.classList.toggle('on', a.dataset.m === mood));
+const $ = (s) => document.querySelector(s), hero = $('#hero');
+$('#bar').innerHTML = ITEMS.map((s) => `<a class="chip" data-id="${s.id}" href="${s.route}" style="--c:${s.c}"><small>${s.en}</small><b>${s.zh}</b><span>${s.desc}</span></a>`).join('');
+$('#bento').innerHTML = ITEMS.map((s) => `<a class="tile" data-id="${s.id}" href="${s.route}" style="background-image:url('${s.img}')"><span class="st">${s.st}</span><span class="ar">↗</span><div class="m"><small>${s.en} · ${s.sub.toUpperCase()}</small><b>${s.zh}</b><p>${s.desc}</p></div></a>`).join('');
+$('#pins').innerHTML = ITEMS.map((s) => `<div class="pin" data-id="${s.id}"><div class="more">${s.long}<em>${s.st}・點擊進入 →</em></div><div class="tag" style="--c:${s.c}"><i class="dot"></i><b>${s.zh}</b><small>${s.en}</small></div><div class="stem"></div></div>`).join('');
+const pins = Object.fromEntries([...document.querySelectorAll('.pin')].map((p) => [p.dataset.id, p]));
+const chips = [...document.querySelectorAll('.chip')];
+let island = null;
+const show = (id) => { Object.entries(pins).forEach(([k, p]) => p.classList.toggle('on', k === id)); chips.forEach((c) => c.classList.toggle('on', c.dataset.id === id)); hero.classList.toggle('dim', !!id); };
+const go = (id) => { const it = ITEMS.find((x) => x.id === id); show(id); if (!island) { location.href = it.route; return; }
+  island.flyTo(id, () => { document.body.classList.add('leaving'); setTimeout(() => { location.href = it.route; }, 420); }); };
+chips.forEach((c) => { c.addEventListener('mouseenter', () => island && island.hover(c.dataset.id)); c.addEventListener('mouseleave', () => island && island.hover(null));
+  c.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(c.dataset.id); }); });
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+const fixedT = qs.has('t') ? +qs.get('t') : null;
+// 跑不動的裝置（記憶體或處理器較少、省流量、減少動態）：島上的人站著不動
+const lite = qs.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+import('./island.min.js').then(({ startIsland }) => {
+  island = startIsland({ canvas: $('#gl'), items: ITEMS, mood, fixedT, still: !!lite, offset: 0.19, onHover: show, onPick: go });
+  island.onFrame = (pos) => { for (const [id, [x, y]] of Object.entries(pos)) pins[id].style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; };
+  if (qs.get('hover')) island.hover(qs.get('hover'));
+  window.__island = island; requestAnimationFrame(() => requestAnimationFrame(() => { window.__ready = true; }));
+}).catch(() => { window.__ready = true; });
+</script>
+</body>
+</html>

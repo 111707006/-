@@ -49,6 +49,15 @@ export const WORKS = [
   { id: 'sg-01-waterproof-protector', zh: '產品說明影片', en: 'Product explainer', biz: 'GVS' },
 ];
 
+// FG MUSIC 的作品（錄音室裡的黑膠唱機播這些）。spotify 填分享連結（Spotify → 分享 → 複製連結）就會變成可以直接播的播放器；
+// 還沒有連結的先放 search，訪客會被帶到 Spotify 搜尋。color 是唱片中間標籤與封套的顏色。
+export const MUSIC_WORKS = [
+  { id: 'pptg-new-game', title: 'New Game', artist: 'PPTG', kind: { zh: '單曲', en: 'Single' }, spotify: '', search: 'PPTG New Game', color: '#c97b6b' },
+  { id: 'pptg-nmnl', title: 'Nothing More Nothing Less', artist: 'PPTG', kind: { zh: '單曲', en: 'Single' }, spotify: '', search: 'PPTG Nothing More Nothing Less', color: '#d6c3a0' },
+  { id: 'splus', title: 'S+PLUS 巔峰舞者', artist: { zh: 'Netflix 節目音樂（整份歌單）', en: 'Netflix show music (full playlist)' }, kind: { zh: '歌單', en: 'Playlist' }, spotify: '', search: 'S+PLUS 巔峰舞者', color: '#6f9fb8' },
+  { id: 'forty', title: 'FORTY', artist: '40', kind: { zh: '專輯', en: 'Album' }, spotify: '', search: '40 FORTY', color: '#8a9a7c' },
+];
+
 export const CONTACT = { email: 'forgod20232023@gmail.com', line: 'https://lin.ee/PQFuj7c', instagram: 'https://www.instagram.com/for_g_studio/' };
 
 // 介面文字（品牌標語固定英文）
