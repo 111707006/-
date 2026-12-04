@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 
 const MOODS = {
-  day: { fog: [0xd9e8ea, 62, 130], sea: 0x8fc8d0, sand: 0xf0e0c0, land: 0xe9dcc2, grass: 0xbfd69a, build: 0xfbf8f2, dark: 0x3f434a, brick: 0x8a6a58, pave: 0xece4d6, glass: 0xc9e2ee, glow: 0xffefd2, glowI: 0.35, metal: 0x9aa2ab,
-    hemi: [0xffffff, 0xa9b4bb, 1.25], sun: [0xfff6ea, 3.1], sunPos: [14, 24, 10], exposure: 1.0, tree: [0x7fb06f, 0x5e9a66, 0xa3c46f, 0x4f8a6a, 0xe2a05a], accent: 0x9a7b55, cloud: 1, shoal: 0xc4e6e4, foam: 0xffffff, rock: 0xb9b2a6 },
-  dusk: { fog: [0x262832, 58, 120], sea: 0x2b4d5e, sand: 0x86745e, land: 0x6a5f52, grass: 0x56684f, build: 0xd9d2c6, dark: 0x2a2c32, brick: 0x4a423c, pave: 0x6e6a64, glass: 0x6f8796, glow: 0xffc27e, glowI: 2.6, metal: 0x8a8f96,
-    hemi: [0xb3c2ea, 0x34363e, 1.15], sun: [0xffc29a, 1.5], sunPos: [-16, 10, -4], exposure: 1.12, tree: [0x5d7a52, 0x4a6b55, 0x6f8352, 0x40604f, 0x9a6f45], accent: 0xe8b27a, cloud: 0, shoal: 0x3f6a72, foam: 0xd8e4e8, rock: 0x6a655f },
+  day: { fog: [0xdfe7e8, 80, 165], sea: 0xa3c4c7, sand: 0xe8dcc6, land: 0xe2d8c6, grass: 0xc7d2b2, build: 0xfbf8f2, dark: 0x3f434a, brick: 0x8a6a58, pave: 0xece4d6, glass: 0xc9e2ee, glow: 0xffefd2, glowI: 0.35, metal: 0x9aa2ab,
+    hemi: [0xffffff, 0xa9b4bb, 1.1], sun: [0xfff3e4, 3.3], sunPos: [20, 17, 9], exposure: 1.0, tree: [0x8a9f7c, 0x6f8a70, 0x9aa87e, 0x5f7a68, 0xb89a72], accent: 0x9a7b55, cloud: 1, shoal: 0xc7dcdb, foam: 0xffffff, rock: 0xb9b2a6 },
+  dusk: { fog: [0x262832, 76, 160], sea: 0x2f4954, sand: 0x7d7468, land: 0x625c55, grass: 0x56604f, build: 0xd9d2c6, dark: 0x2a2c32, brick: 0x4a423c, pave: 0x6e6a64, glass: 0x6f8796, glow: 0xffc27e, glowI: 2.6, metal: 0x8a8f96,
+    hemi: [0xb3c2ea, 0x34363e, 1.15], sun: [0xffc29a, 1.5], sunPos: [-16, 10, -4], exposure: 1.12, tree: [0x5b6e54, 0x4b6153, 0x66734f, 0x43594d, 0x7f6a52], accent: 0xe8b27a, cloud: 0, shoal: 0x3f6a72, foam: 0xd8e4e8, rock: 0x6a655f },
 };
 
 // 島上的六個區域：位置配合鏡頭（GVS 在最前面）
@@ -32,7 +32,7 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = P.exposure;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(...P.fog);
-  const cam = new THREE.PerspectiveCamera(26, 1, 1, 200);
+  const cam = new THREE.PerspectiveCamera(19, 1, 1, 260);
 
   scene.add(new THREE.HemisphereLight(...P.hemi));
   const sun = new THREE.DirectionalLight(...P.sun); sun.position.set(...P.sunPos); sun.castShadow = true;
@@ -125,7 +125,7 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
     mesh(house(1.3, 0.7, 1.7), mats.build, 0.4, 0, 0.6, g).rotation.y = Math.PI / 2; mesh(house(1.0, 0.55, 1.2), mats.build, 0.7, 0, -1.0, g).rotation.y = Math.PI / 2;
     mesh(new THREE.BoxGeometry(0.02, 0.32, 1.0), GLOW(1.3), -0.26, 0.35, 0.6, g);
     const aw = mesh(new THREE.BoxGeometry(0.5, 0.04, 1.3), AC('brands'), -0.48, 0.66, 0.6, g); aw.rotation.z = 0.35;
-    const UC = [0xe07a6a, 0xf0c05a, 0x5fa8c8, 0x7fb06f, 0xe08a45];
+    const UC = [0xb87a6c, 0xd6c3a0, 0x7f98a8, 0x8a9a7c, 0xc49068];
     [[-0.6, -0.5], [-0.2, -1.2], [-1.0, -1.3], [-0.9, 0.1], [0.2, 1.9]].forEach(([x, z], i) => { mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), mats.dark, x, 0.25, z, g); mesh(new THREE.ConeGeometry(0.32, 0.16, 10), M(UC[i]), x, 0.56, z, g); mesh(new THREE.BoxGeometry(0.3, 0.2, 0.22), mats.build, x + 0.05, 0.1, z + 0.05, g); });
     for (let i = 0; i < 9; i++) mesh(new THREE.BoxGeometry(0.4, 0.22, 0.24), M(UC[(i * 3) % 5]), -1.7 + (i % 3) * 0.02, 0.11 + Math.floor(i / 3) * 0.23 - (i > 5 ? 0 : 0), 1.25 - (i % 3) * 0.27, g);
     const cr = new THREE.Group(); cr.position.set(-2.3, -0.5, -0.35); g.add(cr); mesh(new THREE.BoxGeometry(0.12, 1.9, 0.12), AC('brands'), 0, 0.95, 0, cr); const arm = mesh(new THREE.BoxGeometry(1.8, 0.1, 0.1), AC('brands'), -0.55, 1.85, 0, cr); arm.rotation.y = -0.5;
@@ -160,11 +160,11 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   const inst = (geo, mat, list, y, colors, shadow = true) => { const im = new THREE.InstancedMesh(geo, mat, list.length); im.castShadow = shadow; im.receiveShadow = true;
     list.forEach(([x, z, k, , yy], i) => { dm.position.set(x, (yy ?? 0) + y * k, z); dm.scale.setScalar(k); dm.rotation.set(0, x * 3 + z, 0); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); if (colors) im.setColorAt(i, col.set(colors[Math.floor(rnd() * colors.length)])); }); world.add(im); return im; };
   const leaf = new THREE.MeshStandardMaterial({ roughness: 0.85 });
-  inst(new THREE.ConeGeometry(0.34, 1.0, 7), leaf, cones, 0.62, P.tree.slice(0, 4)); inst(new THREE.IcosahedronGeometry(0.36, 1), leaf.clone(), balls, 0.55, P.tree);
+  inst(new THREE.ConeGeometry(0.26, 1.25, 9), leaf, cones, 0.74, P.tree.slice(0, 4)); inst(new THREE.IcosahedronGeometry(0.34, 2), leaf.clone(), balls, 0.6, P.tree);
   inst(new THREE.CylinderGeometry(0.05, 0.06, 0.3, 6), M(0x7a5a43), spots, 0.12, null);
   // 花叢
-  const fl = []; for (let k = 0; k < 3000 && fl.length < 260; k++) { const a = rnd() * Math.PI * 2, r = 2 + rnd() * 7.6, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Object.values(SPOTS).some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 2.5 || segDist(x, z, sx, sz) < 0.45)) continue; fl.push([x, z, 0.6 + rnd() * 0.6]); }
-  inst(new THREE.IcosahedronGeometry(0.08, 0), M(0xffffff), fl, 0.07, [0xf2a7b8, 0xf6d36b, 0xffffff, 0xb9a3e3, 0xf08a6a], false);
+  const fl = []; for (let k = 0; k < 3000 && fl.length < 110; k++) { const a = rnd() * Math.PI * 2, r = 2 + rnd() * 7.6, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Object.values(SPOTS).some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 2.5 || segDist(x, z, sx, sz) < 0.45)) continue; fl.push([x, z, 0.6 + rnd() * 0.6]); }
+  inst(new THREE.IcosahedronGeometry(0.055, 0), M(0xffffff), fl, 0.05, [0xd9b3b8, 0xe3d3a0, 0xf4f1ea, 0xbdb3cf], false);
   // 岸邊石頭
   const rk = []; for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, r = 10.6 + 0.9 * Math.sin(3 * a + 0.5) + 0.5 * Math.sin(5 * a + 1.3) + 0.25 * Math.sin(9 * a); rk.push([Math.cos(a) * r * 1.09, Math.sin(a) * r * 1.09, 0.5 + rnd() * 0.9, 0, -0.75]); }
   inst(new THREE.DodecahedronGeometry(0.3, 0), M(P.rock), rk, 0.1, null);
@@ -172,17 +172,17 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   const lamps = []; for (const [x, z] of Object.values(SPOTS)) { const d = Math.hypot(x, z), ux = x / d, uz = z / d; for (let t = 2.4; t < d - 2.6; t += 1.25) for (const sd of [-1, 1]) lamps.push([ux * t + uz * 0.45 * sd, uz * t - ux * 0.45 * sd, 1]); }
   inst(new THREE.CylinderGeometry(0.02, 0.025, 0.5, 6), mats.dark, lamps, 0.25, null); inst(new THREE.SphereGeometry(0.06, 10, 8), GLOW(2), lamps, 0.52, null, false);
   // 走在步道上的人
-  const people = []; const PC = [0xe07a6a, 0x5fa8c8, 0xf0c05a, 0x3f434a, 0x7fb06f, 0xffffff];
-  Object.values(SPOTS).forEach(([x, z], j) => { for (let n = 0; n < 2; n++) { const p = new THREE.Group(); mesh(new THREE.CapsuleGeometry(0.06, 0.12, 4, 8), M(PC[(j * 2 + n) % 6]), 0, 0.14, 0, p); mesh(new THREE.SphereGeometry(0.05, 10, 8), M(0xe9c9a8), 0, 0.3, 0, p); p.userData = { x, z, ph: rnd(), sp: 0.04 + rnd() * 0.04, sd: n ? 0.12 : -0.12 }; world.add(p); people.push(p); } });
+  const people = []; const PC = [0x5a5f68, 0x8a7a68, 0xd8d2c8, 0x3f434a, 0x6f7f8c, 0xb9a48a];
+  Object.values(SPOTS).forEach(([x, z], j) => { for (let n = 0; n < 2; n++) { const p = new THREE.Group(); mesh(new THREE.CapsuleGeometry(0.045, 0.13, 4, 8), M(PC[(j * 2 + n) % 6]), 0, 0.14, 0, p); mesh(new THREE.SphereGeometry(0.04, 10, 8), M(0xd9bfa3), 0, 0.27, 0, p); p.userData = { x, z, ph: rnd(), sp: 0.04 + rnd() * 0.04, sd: n ? 0.12 : -0.12 }; world.add(p); people.push(p); } });
   // 小船
   const boats = []; [[13.5, 2, 0.4], [-4, 14, 2.1], [9, -12, 4]].forEach(([x, z, r], i) => { const b = new THREE.Group(); b.position.set(x, -0.95, z); b.rotation.y = r; b.userData = { x, z, i }; world.add(b);
-    mesh(new THREE.BoxGeometry(1.0, 0.18, 0.34), mats.build, 0, 0.09, 0, b); mesh(new THREE.BoxGeometry(1.02, 0.05, 0.36), M([0xe07a6a, 0x5fa8c8, 0xf0c05a][i]), 0, 0.02, 0, b);
+    mesh(new THREE.BoxGeometry(1.0, 0.18, 0.34), mats.build, 0, 0.09, 0, b); mesh(new THREE.BoxGeometry(1.02, 0.05, 0.36), M([0xa8726a, 0x6f8a9a, 0xc9b48a][i]), 0, 0.02, 0, b);
     mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 6), mats.dark, 0.05, 0.6, 0, b); const sl = new THREE.Shape(); sl.moveTo(0, 0); sl.lineTo(0.42, 0); sl.lineTo(0, 0.75); sl.closePath();
     const sail = mesh(new THREE.ShapeGeometry(sl), M(0xffffff, { side: THREE.DoubleSide }), 0.08, 0.22, 0, b); boats.push(b); });
   // 燈塔
   const lh = new THREE.Group(); lh.position.set(7.4, 0, 5.9); world.add(lh);
-  for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(0.3 - i * 0.03, 0.33 - i * 0.03, 0.45, 20), i % 2 ? M(0xd9604f) : mats.build, 0, 0.225 + i * 0.45, 0, lh);
-  mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 16), GLOW(2.5), 0, 1.93, 0, lh); mesh(new THREE.ConeGeometry(0.26, 0.28, 16), M(0xd9604f), 0, 2.2, 0, lh);
+  for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(0.3 - i * 0.03, 0.33 - i * 0.03, 0.45, 20), i % 2 ? M(0xa95a4f) : mats.build, 0, 0.225 + i * 0.45, 0, lh);
+  mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 16), GLOW(2.5), 0, 1.93, 0, lh); mesh(new THREE.ConeGeometry(0.26, 0.28, 16), M(0xa95a4f), 0, 2.2, 0, lh);
 
   // ---------- 雲（白天才有） ----------
   const clouds = [];
@@ -192,7 +192,7 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
   // ---------- 鏡頭與互動 ----------
   let W = 1, H = 1, hover = null, forced = null, flying = null;
   const view = { az: 0.18, el: 0.74, dist: 50, tx: 0, ty: 0, tz: 0 };
-  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; const off = W > 900 ? -W * offset : 0; cam.setViewOffset(W, H, off, W > 900 ? H * 0.045 : -H * 0.03, W, H); view.dist = W / H < 1 ? 92 : 61; };
+  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; const off = W > 900 ? -W * offset : 0; cam.setViewOffset(W, H, off, W > 900 ? H * 0.045 : -H * 0.03, W, H); view.dist = W / H < 1 ? 132 : 96; };
   addEventListener('resize', resize); resize();
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let px = 0, py = 0;
   const pick = (e) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(hits, false)[0]; return h ? h.object.userData.id : null; };
@@ -220,7 +220,7 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, offset
     zones.music && zones.music.body.traverse((o) => { if (o.userData.wave) o.scale.setScalar(1 + 0.05 * Math.sin(time * 3 - o.userData.wave * 4)); });
     zones.brands && zones.brands.body.traverse((o) => { if (o.userData.ship) { o.rotation.z = Math.sin(time * 0.9) * 0.025; o.position.y = -0.88 + Math.sin(time * 1.1) * 0.03; } });
     clouds.forEach((c) => { c.position.x = c.userData.x + Math.sin(time * 0.05 + c.userData.i) * 2; });
-    people.forEach((p) => { const u = p.userData, d = Math.hypot(u.x, u.z), t = 2.2 + (d - 4.6) * (0.5 + 0.5 * Math.sin(time * u.sp * 6 + u.ph * 6.28)); p.position.set(u.x / d * t + u.z / d * u.sd, 0.02 + Math.abs(Math.sin(time * 8 + u.ph * 9)) * 0.02, u.z / d * t - u.x / d * u.sd); });
+    people.forEach((p) => { const u = p.userData, d = Math.hypot(u.x, u.z), t = 2.2 + (d - 4.6) * (0.5 + 0.5 * Math.sin(time * u.sp * 6 + u.ph * 6.28)); p.position.set(u.x / d * t + u.z / d * u.sd, 0.01, u.z / d * t - u.x / d * u.sd); });
     boats.forEach((b) => { const u = b.userData; b.position.y = -0.95 + Math.sin(time * 1.2 + u.i) * 0.04; b.rotation.z = Math.sin(time * 0.9 + u.i) * 0.06; b.position.x = u.x + Math.sin(time * 0.05 + u.i * 2) * 1.2; });
     spray.scale.setScalar(1 + 0.12 * Math.sin(time * 4)); foam.material.opacity = 0.45 + 0.15 * Math.sin(time * 0.8);
     zones.gvs && zones.gvs.body.traverse((o) => { if (o.userData.flag != null) o.rotation.y = Math.sin(time * 2.2 + o.userData.flag * 3) * 0.25; });
