@@ -204,8 +204,8 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, still 
   // ---------- 鏡頭與互動 ----------
   let W = 1, H = 1, hover = null, forced = null, flying = null; const foc = { x: 0, z: 0, d: 1 };
   const view = { az: 0.18, el: 0.74, dist: 50, tx: 0, ty: 0, tz: 0 };
-  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(W, H); cam.aspect = W / H; const a = W / H, wide = a > 1.15, ox = wide ? -W * (W > 900 ? offset : 0.21) : 0, oy = wide ? (W > 900 ? H * 0.045 : H * 0.02) : -H * 0.13;
-    cam.setViewOffset(W, H, ox, oy, W, H); view.dist = a < 1 ? 118 + (1 - a) * 40 : W > 900 ? 96 : 104; scene.fog.near = view.dist * 0.9; scene.fog.far = view.dist * 1.85; };
+  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(W, H); cam.aspect = W / H; const a = W / H, wide = a > 1.15, big = wide && W > 900, ox = big ? -W * offset : wide ? -W * 0.21 : 0, oy = big ? -H * (H < 820 ? 0.06 : 0.085) : wide ? H * 0.02 : -H * 0.035;
+    cam.setViewOffset(W, H, ox, oy, W, H); view.dist = a < 1 ? 118 + (1 - a) * 40 : big ? 90 + Math.max(0, 900 - H) * 0.06 : 104; scene.fog.near = view.dist * 0.9; scene.fog.far = view.dist * 1.85; };
   addEventListener('resize', resize); resize();
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let px = 0, py = 0;
   const pick = (e) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(hits, false)[0]; return h ? h.object.userData.id : null; };

@@ -3,15 +3,15 @@ import { BUSINESSES, STATUS, CONTACT, T, getLang, setLangStore } from './data.js
 
 const $ = (s, r = document) => r.querySelector(s);
 const id = document.body.dataset.biz, b = BUSINESSES.find((x) => x.id === id);
-let lang = getLang();
+let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : getLang();
 const tx = (o) => (o && typeof o === 'object' && 'zh' in o ? o[lang] : o);
-const up = (p) => (p.startsWith('http') || p.startsWith('../') ? (p.startsWith('../') ? '../' + p : p) : '../' + p); // 從事業資料夾看出去的路徑
+const up = (p) => (p.startsWith('http') || p.startsWith('../') ? p : '../fg/' + p); // data.js 的圖片路徑以 /fg/ 為準，'../' 開頭的是網站根目錄的檔案
 
 document.title = `${b.name} — ${b.en}｜FG`;
 document.body.insertAdjacentHTML('afterbegin', `
 <header class="nav solid" id="nav">
-  <a class="logo" href="../" aria-label="FG"><img src="../../assets/fg.png" alt="FG" width="68" height="44"><span>CREATIVE TECHNOLOGY</span></a>
-  <ul id="navlinks"><li><a href="../#company" data-k="nav.company"></a></li><li><a href="../#ecosystem" data-k="nav.ecosystem"></a></li><li><a href="../#work" data-k="nav.work"></a></li><li><a href="../#contact" data-k="nav.contact"></a></li></ul>
+  <a class="logo" href="../" aria-label="FG"><img src="../assets/fg.png" alt="FG" width="68" height="44"><span>CREATIVE TECHNOLOGY</span></a>
+  <ul id="navlinks"><li><a href="../#about" data-k="nav.company"></a></li><li><a href="../#services" data-k="nav.ecosystem"></a></li><li><a href="../gvs/" data-k="nav.work"></a></li><li><a href="../#contact" data-k="nav.contact"></a></li></ul>
   <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><span>/</span><button data-l="zh">中文</button></div>
   <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
 </header>
@@ -21,7 +21,7 @@ document.body.insertAdjacentHTML('afterbegin', `
     <h1>${b.name}</h1><p class="en">${b.en}</p></section>
   <section class="sec two">
     <div><div class="k" data-k="bizWhat"></div><p class="lead" id="desc" style="margin-top:18px;font-size:clamp(18px,1.6vw,24px);color:var(--ww)"></p><p class="note" id="note"></p>
-      <div class="cta"><a class="pill pri" id="talk"><span data-k="bizTalk"></span> <i>→</i></a><a class="pill" href="../#ecosystem"><span data-k="back"></span> <i>←</i></a></div></div>
+      <div class="cta"><a class="pill pri" id="talk"><span data-k="bizTalk"></span> <i>→</i></a><a class="pill" href="../#services"><span data-k="back"></span> <i>←</i></a></div></div>
     <ol class="points" id="points"></ol>
   </section>
   <section class="sec line" id="items" hidden><div class="k" data-k="brandsTitle"></div><div class="ventures" id="itemList"></div></section>
