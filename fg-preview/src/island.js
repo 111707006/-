@@ -202,18 +202,30 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, still 
     [[17, 8, -7], [20, 7, 8], [5, 9.5, -19]].forEach(([x, y, z], i) => { const c = new THREE.Group(); [[0, 0, 0, 1.3], [1.2, -0.2, 0.2, 0.95], [-1.1, -0.25, 0, 0.9], [0.4, 0.45, -0.2, 0.85]].forEach(([a, b, d, r]) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), cm); m.position.set(a, b, d); c.add(m); }); c.position.set(x, y, z); c.userData.x = x; c.userData.i = i; scene.add(c); clouds.push(c); }); }
 
   // ---------- 鏡頭與互動 ----------
-  let W = 1, H = 1, hover = null, forced = null, flying = null;
+  let W = 1, H = 1, hover = null, forced = null, flying = null; const foc = { x: 0, z: 0, d: 1 };
   const view = { az: 0.18, el: 0.74, dist: 50, tx: 0, ty: 0, tz: 0 };
-  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(W, H); cam.aspect = W / H; const off = W > 900 ? -W * offset : 0; cam.setViewOffset(W, H, off, W > 900 ? H * 0.045 : -H * 0.03, W, H); view.dist = W / H < 1 ? 132 : 96; };
+  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(W, H); cam.aspect = W / H; const a = W / H, wide = a > 1.15, ox = wide ? -W * (W > 900 ? offset : 0.21) : 0, oy = wide ? (W > 900 ? H * 0.045 : H * 0.02) : -H * 0.13;
+    cam.setViewOffset(W, H, ox, oy, W, H); view.dist = a < 1 ? 118 + (1 - a) * 40 : W > 900 ? 96 : 104; scene.fog.near = view.dist * 0.9; scene.fog.far = view.dist * 1.85; };
   addEventListener('resize', resize); resize();
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let px = 0, py = 0;
   const pick = (e) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(hits, false)[0]; return h ? h.object.userData.id : null; };
   const setHover = (id) => { if (id === hover) return; hover = id; canvas.style.cursor = id ? 'pointer' : ''; onHover(id); };
-  canvas.addEventListener('pointermove', (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; if (e.pointerType === 'mouse') setHover(pick(e)); });
-  canvas.addEventListener('pointerleave', () => setHover(null));
-  canvas.addEventListener('click', (e) => { const id = pick(e); if (!id) return; if (e.pointerType !== 'mouse' && hover !== id) { setHover(id); return; } onPick(id); });
+  // 拖曳旋轉小島（手指左右滑、滑鼠按住拖）；沒有拖動就當成點選
+  let drag = null, userAz = 0, velAz = 0, touched = false, sel = null;
+  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, last: e.clientX, t: performance.now(), moved: false, id: e.pointerId }; velAz = 0; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; }
+    if (drag && drag.id === e.pointerId) { const dx = e.clientX - drag.last, now = performance.now();
+      if (!drag.moved && Math.abs(e.clientX - drag.x) > 6 && Math.abs(e.clientX - drag.x) > Math.abs(e.clientY - drag.y)) { drag.moved = true; touched = true; try { canvas.setPointerCapture(e.pointerId); } catch {} canvas.style.cursor = 'grabbing'; api.onDrag && api.onDrag(); }
+      if (drag.moved) { const d = -dx / Math.max(W, 320) * 4.2; userAz += d; velAz = d / Math.max((now - drag.t) / 1000, 0.008); drag.t = now; }
+      drag.last = e.clientX; return; }
+    if (e.pointerType === 'mouse') setHover(pick(e)); });
+  const end = (e) => { if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; canvas.style.cursor = '';
+    if (!d.moved && e.type === 'pointerup') onPick(pick(e)); };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('pointerleave', () => { if (!drag) setHover(null); });
 
-  const flyTo = (id, done) => { const z = zones[id]; flying = { t: 0, from: { ...view }, to: { az: Math.atan2(z.g.position.x, z.g.position.z) * 0.6, el: 0.55, dist: 15, tx: z.g.position.x, ty: 0.8, tz: z.g.position.z }, done }; };
+  const flyTo = (id, done) => { const z = zones[id]; flying = { t: 0, from: { ...view, az: view.az + userAz, dist: view.dist * foc.d, tx: view.tx + foc.x, tz: view.tz + foc.z }, to: { az: Math.atan2(z.g.position.x, z.g.position.z) * 0.6, el: 0.55, dist: 15, tx: z.g.position.x, ty: 0.8, tz: z.g.position.z }, done }; };
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   const proj = new THREE.Vector3();
@@ -223,7 +235,10 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, still 
   const frame = (now) => {
     const dt = fixedT != null ? 1 / 60 : Math.min((now - last) / 1000, 0.05); last = now; time += dt;
     const k = 1 - Math.exp(-dt * 7);
-    let az = view.az + 0.2 * Math.sin(time * 0.07) + px * 0.12, el = view.el - py * 0.05, dist = view.dist, tx = view.tx, ty = view.ty, tz = view.tz;
+    if (!drag) { userAz += velAz * dt; velAz *= Math.exp(-dt * 3.2); }
+    const fz = sel && zones[sel] ? zones[sel].g.position : null, fk = fixedT != null ? 1 : 1 - Math.exp(-dt * 3);
+    foc.x += ((fz ? fz.x * 0.55 : 0) - foc.x) * fk; foc.z += ((fz ? fz.z * 0.55 : 0) - foc.z) * fk; foc.d += ((fz ? 0.74 : 1) - foc.d) * fk;
+    let az = view.az + userAz + (touched ? 0 : 0.2 * Math.sin(time * 0.07)) + px * 0.12, el = view.el - py * 0.05, dist = view.dist * foc.d, tx = view.tx + foc.x, ty = view.ty, tz = view.tz + foc.z;
     if (flying) { flying.t = Math.min(flying.t + dt / 1.15, 1); const e = ease(flying.t), f = flying.from, to = flying.to; az = f.az + (to.az - f.az) * e; el = f.el + (to.el - f.el) * e; dist = f.dist + (to.dist - f.dist) * e; tx = f.tx + (to.tx - f.tx) * e; ty = f.ty + (to.ty - f.ty) * e; tz = f.tz + (to.tz - f.tz) * e; if (flying.t >= 1 && flying.done) { const d = flying.done; flying.done = null; d(); } }
     cam.position.set(tx + Math.sin(az) * Math.cos(el) * dist, ty + Math.sin(el) * dist, tz + Math.cos(az) * Math.cos(el) * dist); cam.lookAt(tx, ty, tz);
     const on = forced || hover;
@@ -246,7 +261,7 @@ export function startIsland({ canvas, items, mood = 'day', fixedT = null, still 
     api.onFrame && api.onFrame(labels());
     if (running && fixedT == null) requestAnimationFrame(frame);
   };
-  const api = { hover: (id) => { forced = id; onHover(id); }, flyTo, onFrame: null, frame: () => frame(performance.now()), stop: () => { running = false; } };
+  const api = { hover: (id) => { forced = sel || id; onHover(sel || id); }, select: (id) => { sel = id; forced = id; onHover(id); }, onDrag: null, flyTo, onFrame: null, frame: () => frame(performance.now()), stop: () => { running = false; } };
   if (fixedT != null) requestAnimationFrame(() => { frame(performance.now()); api.onFrame && api.onFrame(labels()); }); else requestAnimationFrame(frame);
   return api;
 }
